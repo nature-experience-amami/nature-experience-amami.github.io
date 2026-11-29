@@ -1796,6 +1796,24 @@
     "page_path": "creatures/birds/seitakashigi.html"
   },
   {
+    "id": "sorihashi-seitakashigi",
+    "name": "sorihashi-seitakashigi",
+    "category": "birds",
+    "category_name": "鳥",
+    "months": [
+      11
+    ],
+    "months_source": "photos",
+    "activity": "",
+    "night_observable": null,
+    "description": "",
+    "photos": [
+      "images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000001_20261114_15.jpg",
+      "images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000002_20261114_15.jpg"
+    ],
+    "page_path": null
+  },
+  {
     "id": "tageri",
     "name": "タゲリ",
     "category": "birds",
