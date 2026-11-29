@@ -1797,16 +1797,16 @@
   },
   {
     "id": "sorihashi-seitakashigi",
-    "name": "sorihashi-seitakashigi",
+    "name": "ソリハシセイタカシギ",
     "category": "birds",
     "category_name": "鳥",
     "months": [
       11
     ],
     "months_source": "photos",
-    "activity": "",
+    "activity": "diurnal",
     "night_observable": null,
-    "description": "",
+    "description": "チドリ目セイタカシギ科ソリハシセイタカシギ属ソリハシセイタカシギ *Recurvirostra avosetta*\n\n全長約42〜46cm。名前のとおり、細く黒い嘴の先が上に反り上がっているのがいちばんの特徴。体は白く、頭の上から首の後ろ、肩、翼の先などが黒い。脚は青灰色で長い。雌雄同色で、幼鳥は黒い部分が褐色がかる。浅い水の中で嘴を左右に振りながら歩き、甲殻類や昆虫などの小さな動物を捕らえる。ヨーロッパから中央アジア、モンゴル、中国北部にかけて繁殖し(アフリカでも局地的に繁殖)、アフリカやインド、中国南部などで越冬する。日本では数少ない旅鳥または冬鳥で、1〜2羽で飛来することが多い。奄美群島では奄美大島・喜界島・徳之島で観察記録があるが、飛来は不定期で、奄美大島への飛来は珍しい。干潟や河口、湿地など浅い水辺に現れる。IUCNレッドリストでは低懸念(LC)。",
     "photos": [
       "images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000001_20261114_15.jpg",
       "images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000002_20261114_15.jpg",
@@ -1816,7 +1816,7 @@
       "images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000006_20261114_10.jpg",
       "images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000007_20261114_10.jpg"
     ],
-    "page_path": null
+    "page_path": "creatures/birds/sorihashi-seitakashigi.html"
   },
   {
     "id": "tageri",
