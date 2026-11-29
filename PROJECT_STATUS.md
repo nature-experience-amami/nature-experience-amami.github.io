@@ -237,3 +237,15 @@
 - Push: 済み（main）
 
 （担当: Claude／くろちゃん）
+
+### 2026-11-29 ソリハシセイタカシギのmdとページを追加した
+
+- 写真7枚（2026-11-14撮影、`images/creatures/birds/sorihashi-seitakashigi/`）は amami-photo-inbox から処理済み。透かし入り・重複なし・ファイル名の頭とフォルダ名が一致していることを確認
+- 日本語md: id はフォルダ名どおり `sorihashi-seitakashigi`、group は chidori。`activity: diurnal`（オーナー確認）。`months` は書かない（渡りの時期にまれに来るだけ、とオーナー。写真から11月が自動で入る）。danger は国・県の指定も環境省レッドリスト掲載も無いので「観察できる生き物」（鹿児島県レッドリストの一覧は開けず未確認）
+- 翻訳: Pied Avocet／Avoceta Común／反嘴鴴（台湾の鳥類名録2023・TaiCOL。香港は反嘴鷸）。科名は台湾の「長腳鷸科」
+- creature-reviewer で日本語・翻訳とも監修し、指摘を反映。`check_translations.py` はエラー0件・要確認0件
+- 保留（オーナーに聞いた、未回答）: 中国語の「干潟」を台湾の「泥灘地」にするか（セイタカシギ・クロツラヘラサギも）。セイタカシギの中国語名・科名（黑翅長腳鷸／反嘴鷸科）を台湾の言い方（高蹺鴴／長腳鷸科）に揃えるか
+- Commit SHA: 1e0e849（md）、fe48c8f（ページの再生成）、この記録
+- Push: ブランチ `claude/project-thread-ucabn5` へ。マージはオーナーの指示待ち
+
+（担当: Claude）
