@@ -1796,6 +1796,29 @@
     "page_path": "creatures/birds/seitakashigi.html"
   },
   {
+    "id": "sorihashi-seitakashigi",
+    "name": "Pied Avocet",
+    "category": "birds",
+    "category_name": "Birds",
+    "months": [
+      11
+    ],
+    "months_source": "photos",
+    "activity": "diurnal",
+    "night_observable": null,
+    "description": "Stilt family (Recurvirostridae), genus Recurvirostra. *Recurvirostra avosetta*\n\nAbout 42-46 cm long. As its Japanese name (\"upturned-bill stilt\") suggests,\nits most distinctive feature is the thin black bill that curves upward at\nthe tip. The body is white, with black on the crown, the back of the neck,\nthe shoulders, and the wingtips, among other areas. The legs are long and blue-gray. Males and\nfemales look alike, and juveniles have the black areas tinged brown. It\nwalks through shallow water sweeping its bill from side to side, catching\nsmall animals such as crustaceans and insects. It breeds from Europe across\nCentral Asia to Mongolia and northern China (and locally in Africa), and\nwinters in places such as Africa, India, and southern China. In Japan it is\na scarce passage migrant or winter visitor, usually arriving singly or in\npairs. In the Amami Islands it has been recorded on Amami Oshima,\nKikaijima, and Tokunoshima, but its visits are irregular, and it is rare on\nAmami Oshima. It appears in shallow wetlands such as tidal flats,\nestuaries, and marshes. It is listed as Least Concern (LC) on the IUCN Red\nList.",
+    "photos": [
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000001_20261114_15.jpg",
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000002_20261114_15.jpg",
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000003_20261114_11.jpg",
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000004_20261114_14.jpg",
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000005_20261114_15.jpg",
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000006_20261114_10.jpg",
+      "../images/creatures/birds/sorihashi-seitakashigi/sorihashi-seitakashigi_000007_20261114_10.jpg"
+    ],
+    "page_path": "creatures/birds/sorihashi-seitakashigi.html"
+  },
+  {
     "id": "tageri",
     "name": "Northern Lapwing",
     "category": "birds",
