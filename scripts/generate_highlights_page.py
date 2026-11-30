@@ -44,6 +44,12 @@ HIGHLIGHT_CREATURES = [
 
 EYEBROW = "CREATURES / HIGHLIGHTS"
 HERO_TITLE = "奄美を代表する生き物"
+# 検索結果に出るタイトルと説明文（2026-11-30、Search Console の検索語に合わせて見直し）
+PAGE_TITLE = "奄美大島の固有種｜アマミノクロウサギ・ルリカケスなど代表的な生き物"
+PAGE_DESCRIPTION = (
+    "アマミノクロウサギ、ケナガネズミ、ルリカケス、アマミイシカワガエルなど、"
+    "奄美大島を代表する固有種を写真で紹介します。観察するときのお願いも載せています。"
+)
 HERO_LEAD = (
     "アマミノクロウサギをはじめ、奄美大島だけに暮らす個性的な生き物たち。"
     "ここで紹介しきれないほど、島の夜には驚くほど豊かな生態系が広がっています。"
@@ -161,7 +167,8 @@ def main():
 
     template = TEMPLATE.read_text(encoding="utf-8")
     page = template.format(
-        name=html.escape(HERO_TITLE),
+        page_title=html.escape(PAGE_TITLE),
+        page_description=html.escape(PAGE_DESCRIPTION),
         eyebrow=html.escape(EYEBROW),
         hero_title=html.escape(HERO_TITLE),
         hero_lead=html.escape(HERO_LEAD),
