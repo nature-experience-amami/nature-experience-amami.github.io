@@ -1,6 +1,6 @@
 # Nature Experience Amami - Project Status
 
-最終更新: 2026-11-05（日本時間）
+最終更新: 2026-11-30（日本時間）
 
 今の状況とやることだけを書くファイルです。作業前に `AGENTS.md`（共通ルール）を先に読んでください。
 2026年9月までの経緯は `docs/history/2026-09.md` にあります（2026-09-30まで使っていた `PROJECT_STATUS_updated.md` を、そのまま名前を変えて移したもの）。
@@ -84,7 +84,9 @@
 
 ### AIチャット・Worker
 
-- AIチャットのWorker（`Worker · JS` の `safeParseAsk`）: Geminiの返事が途中で切れてJSONとして読めない時、切れた文をそのまま返しているため、`{"reply": "…` のような記号ごと画面に出る（2026-11-13の試験で5回中1回）。読めない時は決まった文（`config.fallback`）を返すように直す。オーナーが時間のある時に（Cloudflareへのデプロイが要る）
+- AIチャット・予約管理アプリのAI: 2026-11-30に予備のモデルを5段にした。数日ログ（Cloudflare → nature-experience-ai → Observability）を見て、Googleの混雑（503）が続いて 3.5 Flash-Lite ばかり答えていないか、時間切れでエラーになっていないかを確かめる。混雑が続くなら、有料プランかGroqを予備にするかを考える（有料にすると混雑で断られにくくなるかは未確認）
+- Worker の待ち時間（チャット1モデル15秒・全体50秒、予約管理アプリ20秒・60秒）は目安。ログの秒数を見て見直す
+- `gemini-3.1-flash-lite` は2027-05-07に終了予定（公式の非推奨一覧）。近づいたら `ASK_MODELS` から外す
 - AIチャット: トビイロゲンゴロウ（mdとデータはある）を聞くと「データに含まれておりません」と答える。写真が無く情報が少ないためかもしれない（急ぎではない）
 - Cloudflareの変数 `GEMINI_API_KEY_ADMIN` は使われていない。消すかどうか決める。
 
@@ -249,3 +251,20 @@
 - Push: ブランチ `claude/project-thread-ucabn5` へ。マージはオーナーの指示待ち
 
 （担当: Claude）
+
+### 2026-11-30 AIチャットと予約管理アプリのAIに予備のモデルを足した（Worker）
+
+- 調べたこと（2026-11-29、公式の pricing・models・deprecations・thinking のページと AI Studio のレート制限画面）: `gemini-3.5-flash` は非推奨で、APIは自動で `gemini-3.6-flash` に回されていた。回数はモデルごと・プロジェクトごとに数える（キーを増やしても増えない）。無料で使えるテキストのモデルは `gemini-4-hydrogen`・`gemini-3.8-flash`・`gemini-3.6-flash`・`gemini-3-flash-preview`（各1日20回）、`gemini-3.5-flash-lite`・`gemini-3.1-flash-lite`（各1日500回）。回数は customer-app 用プロジェクトの画面で見た値
+- チャット（ask）の `ASK_MODELS` を Hydrogen → 3.8 Flash → 3.6 Flash → 3.5 Flash-Lite → 3.1 Flash-Lite の5段にした（オーナーが案Aに決定）。1日の無料の回数は約520回→約1,060回の見込み。Flash系は考える量 LOW、Flash-Lite は初期設定のまま
+- `safeParseAsk` を直した: JSONとして読めない返事は、まず次のモデルで1回だけ答え直し、それでもだめなら決まった文（`config.fallback`）を返す（やることリストの項目を消した）
+- 本番のログで分かったこと: エラーの原因は回数切れではなくGoogle側の混雑（503 high demand）。Hydrogen・3.8 Flash・3.6 Flash がよく断られ、3.6 Flash は時間切れも多かった。上のモデルで25秒ずつ待って全体の上限50秒を使い切り、Flash-Lite まで届かずエラーになっていた
+- そのため、どれかのモデルが時間切れになったら残りの Flash を飛ばして Flash-Lite へ進むようにし、1モデルの待ち時間を25秒→15秒にした
+- 予約管理アプリ（parseInquiry・draftReply）も `MODEL` 1本だけで混雑で止まっていたので、チャットと同じ予備を付けた（1モデル20秒・全体60秒。名前の照合 verifyAgainstSource はそのまま）。鍵は `GEMINI_API_KEY_3` のまま
+- 反映: オーナーの依頼で、内蔵ブラウザの Cloudflare 画面からコードだけを差し替えてデプロイした（鍵などの設定は残ることを確認）。デプロイの前に動いていたコードを控えた（`/mnt/project-files/worker-ai-chat/` の v2。最新は v3 と同じ中身）
+- 試した結果（23:19ごろ）: チャット3回（日・英・西）、AI整理、返信作成の5つとも答えが返った（6〜29秒）。この夜は混雑が続いていて、答えたのはすべて 3.5 Flash-Lite
+- 提案だけ（実装しない）: Groqを最後の予備にする案、よくある質問の答えを保存して使い回す案。1日1,000回を超える日が出るまでは要らない、と提案した
+- 未完了事項: 数日ログを見る（やることリスト）。`Worker · JS` を変えたので、security-reviewer での点検を提案済み（オーナー未回答）
+- Commit SHA: 3e77b94（Worker · JS）、この記録
+- Push: 未実施
+
+（担当: Claude／くろちゃん）

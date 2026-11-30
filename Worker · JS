@@ -6,6 +6,7 @@
 // キーを分けているのは、1日あたりの無料枠(1リクエスト20回)を共有すると、
 // customer-appでの利用がホームページの訪問者向けチャットの枠まで食ってしまうため。
 
+// ※2026-11-29確認: gemini-3.5-flash は非推奨で、APIは自動で gemini-3.6-flash に回される(公式の非推奨一覧)。customer-app用なのでここでは変えていない
 const MODEL = "gemini-3.5-flash"; // 精度重視。無料枠は1日20回だが、問い合わせ頻度がそこまで多くないため一旦このまま運用し、様子を見て足りなければ有料プランを検討する。verifyAgainstSourceによる本文照合も保険として引き続き併用。モデル名は変更される可能性があるので、時々公式ドキュメントで確認してください
 
 // サイトの言語ごとの設定。フロント側(index.html / en,es,zh/index.html)が送ってくる
@@ -125,13 +126,15 @@ ${JSON.stringify(creaturesForAI)}
 [Customer's question]
 ${message}`;
 
-  // チャットはデータにあることを2〜3文で答えるだけなので、考える量を少なくして速く返す
-  const rawText = await callGemini(prompt, env.GEMINI_API_KEY, {
-    thinkingLevel: "LOW",
+  // チャットはデータにあることを2〜3文で答えるだけなので、考える量を少なくして速く返す(モデルごとの設定は ASK_MODELS)
+  const { text: rawText, model } = await callGemini(prompt, env.GEMINI_API_KEY, {
     models: ASK_MODELS,
     timeoutMs: ASK_TIMEOUT_MS,
+    totalTimeoutMs: ASK_TOTAL_TIMEOUT_MS,
+    withModel: true,
+    isUsable: isUsableAskReply,
   });
-  const parsed = safeParseAsk(rawText, creatures, config);
+  const parsed = safeParseAsk(rawText, creatures, config, model);
   return json(parsed, cors);
 }
 
@@ -172,7 +175,13 @@ Correct output (note that 田中一郎, 田中花恵, and オリエントホテ�
 [Email text to extract from]
 ${text}`;
 
-  const rawText = await callGemini(prompt, env.GEMINI_API_KEY_3, { temperature: 0 });
+  const rawText = await callGemini(prompt, env.GEMINI_API_KEY_3, {
+    temperature: 0,
+    models: ADMIN_MODELS,
+    timeoutMs: ADMIN_TIMEOUT_MS,
+    totalTimeoutMs: ADMIN_TOTAL_TIMEOUT_MS,
+    isUsable: (t) => isPlainObject(safeParseJSON(t)),
+  });
   const parsed = safeParseJSON(rawText);
   if (!parsed) return json({ error: "failed to parse AI response" }, cors, 502);
 
@@ -239,31 +248,89 @@ ${JSON.stringify(context)}
 
 Write the reply now, in Japanese, as plain text only.`;
 
-  const rawText = await callGemini(prompt, env.GEMINI_API_KEY_3, { temperature: 0.2 });
+  const rawText = await callGemini(prompt, env.GEMINI_API_KEY_3, {
+    temperature: 0.2,
+    models: ADMIN_MODELS,
+    timeoutMs: ADMIN_TIMEOUT_MS,
+    totalTimeoutMs: ADMIN_TOTAL_TIMEOUT_MS,
+    isUsable: (t) => Boolean(t && t.trim()),
+  });
   if (!rawText || !rawText.trim()) return json({ error: "empty AI response" }, cors, 502);
 
   return json({ reply: rawText.trim() }, cors);
 }
 
-// チャットで1つ目のモデルがだめなとき(混雑503・回数切れ429・時間切れ・JSONでない返事など)に、順番に答え直すモデル
-const ASK_MODELS = [MODEL, "gemini-3.1-flash-lite"];
+// チャットで使うモデル。上から順に試し、だめなとき(混雑503・回数切れ429・時間切れなど)は次のモデルで答え直す。
+// 並び順は「答えの質が高いもの→回数に余裕があるもの」(2026-11-29、オーナーが案Aに決定)。
+// モデル名と無料枠(1日の回数)は2026-11-29に公式ページ(ai.google.dev の pricing・models・deprecations)とAI Studioで確認した。
+// 回数はモデルごと・プロジェクトごとに数えられる。モデル名は変わることがあるので、時々公式ページで確かめる。
+// thinkingLevel … 考える量。どのモデルも LOW に対応(公式のthinkingページで確認)。
+//                 Flash-Lite は付けない(初期設定が一番少ない minimal で、そのほうが速い)
+const ASK_MODELS = [
+  { model: "gemini-4-hydrogen", thinkingLevel: "LOW" },  // 1日20回。Googleが3.8 Flashからの乗り換え先として勧めているモデル
+  { model: "gemini-3.8-flash", thinkingLevel: "LOW" },   // 1日20回
+  { model: "gemini-3.6-flash", thinkingLevel: "LOW" },   // 1日20回(これまでの gemini-3.5-flash の転送先)
+  { model: "gemini-3.5-flash-lite", fast: true },        // 1日500回
+  { model: "gemini-3.1-flash-lite", fast: true },        // 1日500回。2027-05-07に終了予定(公式の非推奨一覧)
+];
+// fast … 速いモデルの印。どれかのモデルが時間切れになったら、残りの印のないモデルは飛ばして、印のあるモデルへ進む。
+//        (2026-11-30の試験で、上のモデルの時間切れが2回続いて全体の上限50秒を使い切り、Flash-Liteまで届かずにエラーになったため)
 // チャットでこれ以上待っても返事が来ないときは打ち切って次のモデルへ(Cloudflareの時間切れ524より前に)。
 // 成功したときの秒数をログに残しているので、数日分を見てから見直す
-const ASK_TIMEOUT_MS = 25000;
+// 2026-11-30のログ: Hydrogenの成功は4〜9秒、Flash-Liteは1〜2秒。25秒待っても答えが来ないことが何度もあったので15秒にした
+const ASK_TIMEOUT_MS = 15000;
+// 全部のモデルを合わせた待ち時間の上限。これを過ぎたら次のモデルに進まない(予備が多いと、最悪の待ち時間が長くなるため)。
+// 50秒は目安。ログの秒数を見て見直す
+const ASK_TOTAL_TIMEOUT_MS = 50000;
+// 残り時間がこれより短いときは、次のモデルを試さない(試しても間に合わないため)
+const MIN_TRY_MS = 5000;
+
+// customer-app(予約管理アプリ)のAI整理・返信作成で使うモデル(2026-11-30、オーナーOK)。
+// これまでは MODEL(gemini-3.5-flash → 実際は gemini-3.6-flash)の1本だけで、混雑すると止まっていた。
+// チャットと同じ並び。キーは GEMINI_API_KEY_3(別プロジェクト)なので、チャットと回数を取り合わない。
+// 名前の書き写しは verifyAgainstSource で本文と照合するので、Flash-Liteが答えても、間違った名前より空欄になるほうに倒れる。
+const ADMIN_MODELS = ASK_MODELS;
+// 使うのはオーナー本人で回数も少ないので、チャットより長めに待って質の高いモデルで答えられる回数を増やす
+const ADMIN_TIMEOUT_MS = 20000;
+const ADMIN_TOTAL_TIMEOUT_MS = 60000;
 
 // options:
-//   temperature   … 低いほど「それっぽい別の言葉」に置き換えにくい(事実の書き写しが必要なparseInquiryなどで重要)
-//   thinkingLevel … 考える量。1つ目のモデルにだけ付ける(予備のモデルが対応していないとエラーになるおそれがあるため)。省くと初期設定(medium)
-//   models        … 順番に試すモデル。省くとMODELだけ(予備なし)
-//   timeoutMs     … 1回あたりの待ち時間の上限。省くと打ち切らない
+//   temperature    … 低いほど「それっぽい別の言葉」に置き換えにくい(事実の書き写しが必要なparseInquiryなどで重要)
+//   thinkingLevel  … 考える量。モデル名だけを並べたときは1つ目のモデルにだけ付ける。省くと初期設定
+//   models         … 順番に試すモデル。モデル名か { model, thinkingLevel } で書く。省くとMODELだけ(予備なし)
+//   timeoutMs      … 1回あたりの待ち時間の上限。省くと打ち切らない
+//   totalTimeoutMs … 全部のモデルを合わせた待ち時間の上限。省くと上限なし
+//   withModel      … true なら { text, model }(答えたモデル名つき)を返す。省くと文字だけを返す
+//   isUsable       … 返事が使える形かを確かめる関数。使えない形(JSONとして読めないなど)なら、次のモデルで1回だけ答え直す。
+//                    答え直しても使えないとき・答え直す先が無いときは、最初の使えない返事をそのまま返す(扱いは呼び出し側に任せる)
 async function callGemini(prompt, apiKey, options = {}) {
-  const { temperature, thinkingLevel, models = [MODEL], timeoutMs } = options;
+  const { temperature, thinkingLevel, models = [MODEL], timeoutMs, totalTimeoutMs, withModel, isUsable } = options;
+  const deadline = totalTimeoutMs ? Date.now() + totalTimeoutMs : Infinity;
 
   let lastError;
-  for (const [index, model] of models.entries()) {
+  let timedOut = false; // どれかのモデルが時間切れになったか
+  let unusable = null;  // 使えない形だった最初の返事({ text, model })。答え直しは1回だけ
+  for (const [index, entry] of models.entries()) {
+    const { model, thinkingLevel: level, fast } =
+      typeof entry === "string" ? { model: entry, thinkingLevel: index === 0 ? thinkingLevel : undefined } : entry;
+
+    // 時間切れのあとは、速いモデル(fast)だけを試す
+    if (timedOut && !fast && models.some((m) => typeof m === "object" && m.fast)) {
+      console.error(JSON.stringify({ at: new Date().toISOString(), model, ok: false, error: "前のモデルが時間切れだったため飛ばした" }));
+      continue;
+    }
+
+    const remaining = deadline - Date.now();
+    if (remaining < MIN_TRY_MS) {
+      console.error(JSON.stringify({ at: new Date().toISOString(), model, ok: false, error: "全体の待ち時間の上限に達したため試さなかった" }));
+      lastError = lastError || new Error("Geminiの待ち時間の上限に達した");
+      break;
+    }
+    const limitMs = Math.min(timeoutMs || Infinity, remaining);
+
     const generationConfig = {};
     if (temperature !== undefined) generationConfig.temperature = temperature;
-    if (thinkingLevel && index === 0) generationConfig.thinkingConfig = { thinkingLevel };
+    if (level) generationConfig.thinkingConfig = { thinkingLevel: level };
     const body = { contents: [{ parts: [{ text: prompt }] }] };
     if (Object.keys(generationConfig).length) body.generationConfig = generationConfig;
 
@@ -275,7 +342,7 @@ async function callGemini(prompt, apiKey, options = {}) {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify(body),
-          ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
+          ...(limitMs !== Infinity ? { signal: AbortSignal.timeout(limitMs) } : {}),
         }
       );
       // 途中で打ち切られると「error code: 524」のようなJSONでない文字が返るので、先に文字として受け取る
@@ -295,9 +362,20 @@ async function callGemini(prompt, apiKey, options = {}) {
       }
       // 成功したときも、モデル名とかかった秒数を残す(打ち切りの秒数を決めるため)
       console.log(JSON.stringify({ at: new Date().toISOString(), model, ok: true, seconds: (Date.now() - started) / 1000 }));
-      return text;
+      if (isUsable && !isUsable(text)) {
+        if (!unusable) {
+          // 1回目の使えない返事: 控えておいて、次のモデルで答え直す(返事の中身はログに出さない)
+          unusable = { text, model };
+          console.error(JSON.stringify({ at: new Date().toISOString(), model, ok: false, error: "返事が使えない形だったため、次のモデルで答え直す" }));
+          continue;
+        }
+        // 答え直しても使えなかった: 最初の返事を返す
+        break;
+      }
+      return withModel ? { text, model } : text;
     } catch (err) {
       lastError = err;
+      if (err && (err.name === "TimeoutError" || err.name === "AbortError")) timedOut = true;
       console.error(JSON.stringify({
         at: new Date().toISOString(),
         model,
@@ -307,19 +385,42 @@ async function callGemini(prompt, apiKey, options = {}) {
       }));
     }
   }
+  // 答え直しがうまくいかなかったときは、最初の使えない返事を返す(呼び出し側が決まった文などに置き換える)
+  if (unusable) return withModel ? unusable : unusable.text;
   throw lastError;
 }
 
 // Geminiがコードブロック(```json ... ```)を付けてしまった場合も剥がしてから解析する。
-// 解析に失敗した場合は、生成文をそのままreplyとして返し、creature_idsは空にする(壊れない設計)。
-function safeParseAsk(rawText, creatures, config) {
+// 解析に失敗した場合(返事が途中で切れた時など)や reply が文字でない場合は、決まった文(config.fallback)を返し、
+// creature_idsは空にする。生成文をそのまま返すと `{"reply": "…` のような記号ごと画面に出るため(2026-11-13の試験で発生)。
+// ログには読めなかったことと、答えたモデル名だけを残す(質問文や返事の中身は出さない)。
+function safeParseAsk(rawText, creatures, config, model) {
+  if (!isUsableAskReply(rawText)) {
+    console.error(JSON.stringify({
+      at: new Date().toISOString(),
+      action: "ask",
+      model: model || "",
+      ok: false,
+      error: "返事をJSONとして読めなかった(決まった文を返した)",
+    }));
+    return { reply: config.fallback, creature_ids: [] };
+  }
   const obj = safeParseJSON(rawText);
-  if (!obj) return { reply: rawText || config.fallback, creature_ids: [] };
   const validIds = new Set(creatures.map((c) => c.id));
   const ids = Array.isArray(obj.creature_ids)
     ? [...new Set(obj.creature_ids.filter((id) => validIds.has(id)))]
     : [];
-  return { reply: obj.reply ?? config.fallback, creature_ids: ids };
+  return { reply: obj.reply, creature_ids: ids };
+}
+
+// チャットの返事が使える形か(JSONとして読めて、replyが空でない文字)。callGemini の isUsable と safeParseAsk で同じ基準を使う
+function isUsableAskReply(rawText) {
+  const obj = safeParseJSON(rawText);
+  return isPlainObject(obj) && typeof obj.reply === "string" && Boolean(obj.reply.trim());
+}
+
+function isPlainObject(v) {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
 }
 
 // Geminiの出力からJSONオブジェクトを取り出す共通ヘルパー。失敗したらnullを返す。
