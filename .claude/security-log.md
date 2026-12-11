@@ -9,6 +9,7 @@
 - 写真処理のワークフローの Pillow の版を固定する：未対応
 - Threads 下書きの Gemini の鍵の渡し方を変える：未対応
 - Worker のエラー文を決まった文言にする：未対応
+- 外部の Action をコミットの番号で固定する：未対応
 - 2026-10-01 より前の履歴の点検：未点検
 - 画面で確認してほしいこと（Cloudflare・Google AI Studio・GitHub・LINE Developers・Formspree・cron-job.org）：未確認
 
