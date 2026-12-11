@@ -87,5 +87,18 @@ jobs:
           fi
 
           git commit -m "chore: process creature photos"
-          git pull --rebase origin main
-          git push
+
+          # 取り込みから push までのあいだに amami-photo-inbox から次の写真が届くと
+          # push が弾かれるので、取り込み直して最大3回やり直す（2026-12-09 の失敗から）
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push; then
+              exit 0
+            fi
+            echo "push が弾かれました（${attempt}回目）。"
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 5))
+            fi
+          done
+          echo "3回やり直しても push できませんでした。"
+          exit 1
