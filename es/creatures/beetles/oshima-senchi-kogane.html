@@ -348,7 +348,7 @@ footer{
   <section class="gallery-section">
     <p class="section-label">PHOTOGRAPHS</p>
     <h2 class="gallery-title">Descubra Escarabajo Cavador de Estiércol de Oshima en los bosques de Amami</h2>
-    <div class="gallery-empty">Más fotos próximamente.</div>
+    <div class="gallery"><figure><img class="gallery-photo" src="../../../images/creatures/beetles/oshima-senchi-kogane/oshima-senchi-kogane_000002_20261212_22.jpg" alt="Escarabajo Cavador de Estiércol de Oshima"></figure></div>
   </section>
 
   <div class="content">
@@ -404,7 +404,7 @@ footer{
     document.getElementById("lightbox").classList.remove("open");
   };
 
-  var photos = ["../../../images/creatures/beetles/oshima-senchi-kogane/oshima-senchi-kogane_000001_20241121_20.jpg"];
+  var photos = ["../../../images/creatures/beetles/oshima-senchi-kogane/oshima-senchi-kogane_000001_20241121_20.jpg", "../../../images/creatures/beetles/oshima-senchi-kogane/oshima-senchi-kogane_000002_20261212_22.jpg"];
   if (typeof photos !== 'undefined' && Array.isArray(photos) && photos.length > 0) {
     var shuffled = photos.slice().sort(function(){ return Math.random() - 0.5; });
     var allImgElements = document.querySelectorAll('.hero-photo img, .gallery figure img');
