@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 IMAGES_DIR = Path("images/creatures")
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
-IGNORED_DIR_NAMES = {"failed"}
+IGNORED_DIR_NAMES = {"failed", "duplicate"}  # duplicate/ は受け口で同じ写真をよける場所
 PROCESSED_RE = re.compile(
     r"^(?P<id>.+)_(?P<number>\d{6})_"
     r"(?P<date>\d{8})_(?P<hour>\d{2})$"
