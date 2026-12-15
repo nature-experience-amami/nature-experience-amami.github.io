@@ -59,7 +59,7 @@
 ```
 
 - カテゴリーのフォルダ名は英語名: `snakes` `amphibians` `stag-beetles` `mammals` `birds` `lizards` `aquatic-insects` `beetles` `other-insects` `other-arthropods`（写真だけ `crustaceans`（カニ）もある）。
-- 写真の受け口（2026-10-17から）: amami-tool の写真は非公開リポジトリ `nature-experience-amami/amami-photo-inbox` に届き、そこで `process_creature_photos.py`（サイトと同じもの）が処理して、できた写真だけをサイトの `images/creatures/` へ送る。処理前の写真はサイトの履歴に残らない。受け口の Secret `SITE_REPO_TOKEN`（サイトの Contents 書き込みだけ、期限2027-10-01）を使う。amami-tool 用の携帯のトークンは、受け口とサイトの2つに Contents: Read and write。EXIF の撮影日が読めない写真は受け口の `生き物フォルダ/failed/` に残る（サイトには届かない）。写真処理の仕様を変えるときは、受け口とサイトの両方のスクリプトを直す。受け口にはサイトと同じ生き物フォルダが `.keep` 付きで残るので（2026-10-27から）、PCのGitHub Desktop（`Documents\GitHub\amami-photo-inbox`）からフォルダに写真を入れてpushしても送れる（手順は受け口のREADME）
+- 写真の受け口（2026-10-17から）: amami-tool の写真は非公開リポジトリ `nature-experience-amami/amami-photo-inbox` に届き、そこで `process_creature_photos.py`（サイトと同じもの）が処理して、できた写真だけをサイトの `images/creatures/` へ送る。処理前の写真はサイトの履歴に残らない。受け口の Secret `SITE_REPO_TOKEN`（サイトの Contents 書き込みだけ、期限2027-10-01）を使う。amami-tool 用の携帯のトークンは、受け口とサイトの2つに Contents: Read and write。EXIF の撮影日が読めない写真は受け口の `生き物フォルダ/failed/` に残る（サイトには届かない）。サイトの同じフォルダに中身がまったく同じ写真がある写真（同じ写真を2回送ったもの）は、送らずに受け口の `生き物フォルダ/duplicate/` へ移る（2026-12-15から。連写・トリミングした写真は別の写真として送る）。処理済みの名前の写真も、EXIF が残っていれば送らずに `failed/` へ移る（2026-12-15から）。写真処理の仕様を変えるときは、受け口とサイトの両方のスクリプトを直す。受け口にはサイトと同じ生き物フォルダが `.keep` 付きで残るので（2026-10-27から）、PCのGitHub Desktop（`Documents\GitHub\amami-photo-inbox`）からフォルダに写真を入れてpushしても送れる（手順は受け口のREADME）
 - 公開する写真は長辺1600px・画質85（`scripts/process_creature_photos.py` の `MAX_LONG_SIDE`・`JPEG_QUALITY`、2026-10-16から）。GitHub Pages の公開サイトは1GBまでなので、写真が増えたら `images/creatures` の大きさを見る（2026-10-16時点で約316MB）。リポジトリは過去にアップしたカメラの元写真が履歴に残っていて全体が約7GBある（GitHubの目安は5GB以下）。カメラの元写真（1枚10〜15MB）をそのままアップすると履歴が大きく増える。履歴は書き換えないことにした（2026-10-29、オーナー決定。同じリポジトリで書き換えてもプルリクエストの控えに古い写真が残り、GitHub 側の容量は減らない見込みのため）。PCの clone（`Documents\GitHub\nature-experience-amami`）は、必要な分だけ取る形（`git clone --filter=blob:none`）で取り直し、7.2GB→0.3GB になった。カメラの元写真はオーナーの外付けディスクにある
 - 一覧ページの形式: `snakes` `amphibians` `stag-beetles` `mammals` はカテゴリーページ、`birds` `aquatic-insects` `beetles` `other-insects` `other-arthropods` は図鑑ページ（`scripts/generate_zukan_page.py`）。図鑑ページは5カテゴリーとも4言語ある。`lizards` は生き物ごとのページだけで、一覧ページはまだない。
 - `categories/hebi.html` `kaeru.html` `kuwagata.html` `honyuurui.html` `tori.html` `suisei-konntyuu.html` `koucyu.html` などは、英語名に変える前の古いURLから新しいページへ移動させるための転送ページ。
@@ -177,3 +177,16 @@
 - Push: 済み（プルリクエスト #242）
 
 （担当: Claude／くろちゃん）
+
+### 2026-12-15 同じ写真を2回送ったときにサイトへ重複して入らないようにした
+
+- オーナーが amami-tool でヒメハブ6枚・アカマタ1枚・イボイモリ1枚を送った。写真処理はすべて成功し、ページに載った。ヒメハブの `000032` と `000037` が中身まで同じ写真だったので、`000037` を消してページを作り直した（プルリクエスト #251）
+- オーナーは「重複は専用フォルダへ移す仕組みを最初に作った」と記憶していたが、サイトと受け口の履歴を調べると、そういう仕組みは無かった（受け口は同じファイル名の写真を送らないだけ）
+- 受け口 `send_to_site.py`：送る前に、サイトの同じフォルダの写真と Git の blob ID を比べ、同じなら送らずに `生き物フォルダ/duplicate/` へ移す（写真本体はダウンロードしない）。同じ回に同じ写真を2枚送ったときも2枚目を移す。`process_creature_photos.py` は `duplicate/` を生き物フォルダとして扱わないようにした（受け口とサイトの両方）
+- 受け口 `send_to_site.py`：処理済みの名前の写真も、EXIF が残っていれば送らずに `failed/` へ移すようにした。サイトの写真909枚に EXIF が残っているものは0枚だった
+- 写真をコピーした環境で、重複・新しい写真・EXIF 入りの写真の振り分けを確かめた。security-reviewer で点検し、この変更で新しい問題はなし
+- 未完了事項: 実際に写真を送ったときの動きはまだ確かめていない
+- Commit SHA: 受け口 d6f2e03・287b1b1（受け口のプルリクエスト #1）、サイト（プルリクエスト #252）、この記録
+- Push: 済み（作業はマージ済みのため、この記録は別のプルリクエスト）
+
+（担当: Claude）
