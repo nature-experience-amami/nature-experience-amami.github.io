@@ -112,6 +112,8 @@ const REPLY_EXAMPLES=[
 
 // Geminiが混雑していると応答がとても遅くなる/固まることがあるため、
 // 一定時間で自動的にあきらめて、呼び出し元のフォールバック処理に切り替える。
+// Workerは予備のモデルに切り替えながら最大60秒待つので、アプリはそれより長く70秒待つ
+// (20秒だと混雑時にWorkerの答えを待たずにあきらめていた。2026-12-17)
 // AI整理・返信作成は、Workerに管理用の合言葉を付けて頼む(Cloudflareの秘密の設定 ADMIN_KEY と照合される)。
 // 合言葉はこの端末にだけ覚えさせ、違うと言われた時だけもう一度聞く(2026-12-17 オーナー決定)。
 const ADMIN_KEY_STORE="nea_customer_app_admin_key";
@@ -122,7 +124,7 @@ function askAdminKey(message){
   return key;
 }
 function adminError(){const e=new Error("unauthorized");e.unauthorized=true;return e;}
-async function callWorker(action,payload,timeoutMs=20000){
+async function callWorker(action,payload,timeoutMs=70000){
   let key=storeGet(ADMIN_KEY_STORE)||askAdminKey("AIを使うための合言葉を入力してください(この端末に覚えさせます)");
   if(!key) throw adminError();
   let res=await postWorker(action,payload,key,timeoutMs);
