@@ -122,7 +122,7 @@ function askAdminKey(message){
   return key;
 }
 function adminError(){const e=new Error("unauthorized");e.unauthorized=true;return e;}
-async function callWorker(action,payload,timeoutMs=20000){
+async function callWorker(action,payload,timeoutMs=70000){
   let key=storeGet(ADMIN_KEY_STORE)||askAdminKey("AIを使うための合言葉を入力してください(この端末に覚えさせます)");
   if(!key) throw adminError();
   let res=await postWorker(action,payload,key,timeoutMs);
