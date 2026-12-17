@@ -3,6 +3,7 @@
 //   GEMINI_API_KEY       … ホームページの訪問者向けAIチャット(ask)専用
 //   GEMINI_API_KEY_3     … customer-appのAI整理・返信作成(parseInquiry/draftReply)専用(別プロジェクト"nature-experience-admin"のキー)
 //   ALLOWED_ORIGIN       … 例: https://nature-experience-amami.github.io
+//   ADMIN_KEY            … customer-appの合言葉。parseInquiry/draftReply はこれと同じ adminKey が本文に無いと断る(2026-12-17〜)
 // キーを分けているのは、1日あたりの無料枠(1リクエスト20回)を共有すると、
 // customer-appでの利用がホームページの訪問者向けチャットの枠まで食ってしまうため。
 
@@ -57,8 +58,12 @@ export default {
       // (index.htmlなど既存のフロント側は今もactionを送ってこないので、後方互換のためのデフォルト)
       const action = body.action || "ask";
 
-      if (action === "parseInquiry") return await handleParseInquiry(body, env, cors);
-      if (action === "draftReply") return await handleDraftReply(body, env, cors);
+      if (action === "parseInquiry" || action === "draftReply") {
+        // 管理用の2つは合言葉が合う時だけ。ADMIN_KEY が未設定なら全部断る(開けっぱなしにしない)
+        if (!(await isAdmin(body.adminKey, env.ADMIN_KEY))) return json({ error: "unauthorized" }, cors, 401);
+        if (action === "parseInquiry") return await handleParseInquiry(body, env, cors);
+        return await handleDraftReply(body, env, cors);
+      }
       return await handleAsk(body, env, cors);
     } catch (err) {
       // 原因をあとで調べられるよう、理由をログに出す(Cloudflareの管理画面のWorkerのログで見られる)。
@@ -431,6 +436,17 @@ function safeParseJSON(rawText) {
   } catch {
     return null;
   }
+}
+
+// 合言葉の照合。両方をSHA-256にしてから、かかる時間が中身で変わらない比べ方をする
+async function isAdmin(given, expected) {
+  if (typeof given !== "string" || !given || typeof expected !== "string" || !expected) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(given)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  return crypto.subtle.timingSafeEqual(a, b);
 }
 
 function json(body, cors, status) {

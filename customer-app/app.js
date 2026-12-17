@@ -112,22 +112,46 @@ const REPLY_EXAMPLES=[
 
 // Geminiが混雑していると応答がとても遅くなる/固まることがあるため、
 // 一定時間で自動的にあきらめて、呼び出し元のフォールバック処理に切り替える。
+// AI整理・返信作成は、Workerに管理用の合言葉を付けて頼む(Cloudflareの秘密の設定 ADMIN_KEY と照合される)。
+// 合言葉はこの端末にだけ覚えさせ、違うと言われた時だけもう一度聞く(2026-12-17 オーナー決定)。
+const ADMIN_KEY_STORE="nea_customer_app_admin_key";
+function askAdminKey(message){
+  const v=prompt(message);
+  const key=(v||"").trim();
+  storeSet(ADMIN_KEY_STORE,key||null);
+  return key;
+}
+function adminError(){const e=new Error("unauthorized");e.unauthorized=true;return e;}
 async function callWorker(action,payload,timeoutMs=20000){
+  let key=storeGet(ADMIN_KEY_STORE)||askAdminKey("AIを使うための合言葉を入力してください(この端末に覚えさせます)");
+  if(!key) throw adminError();
+  let res=await postWorker(action,payload,key,timeoutMs);
+  if(res.status===401){
+    key=askAdminKey("合言葉が違います。もう一度入力してください");
+    if(!key) throw adminError();
+    res=await postWorker(action,payload,key,timeoutMs);
+    if(res.status===401){storeSet(ADMIN_KEY_STORE,null);throw adminError();}
+  }
+  return res.data;
+}
+async function postWorker(action,payload,key,timeoutMs){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),timeoutMs);
   try{
     const res=await fetch(WORKER_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({action,...payload}),
+      // 合言葉は本文に入れる(ヘッダーにすると、今のWorkerが受け付けず、反映の順番によってAIが止まるため)
+      body:JSON.stringify({action,...payload,adminKey:key}),
       signal:controller.signal,
     });
     const data=await res.json().catch(()=>null);
+    if(res.status===401) return {status:401};
     if(!res.ok){
       // Worker側が返してきた具体的なエラー内容(クォータ超過など)をそのまま伝える。
       throw new Error((data&&data.error)?data.error:("worker error "+res.status));
     }
-    return data;
+    return {status:res.status,data};
   }finally{
     clearTimeout(timer);
   }
@@ -139,6 +163,7 @@ function isQuotaError(err){
   return msg.includes("429")||msg.includes("quota")||msg.includes("resource_exhausted");
 }
 function aiFallbackMessage(err){
+  if(err&&err.unauthorized) return "⚠ 合言葉が確かめられなかったため、簡易版で処理しました。次にAIを使う時にもう一度聞きます。";
   return isQuotaError(err)
     ? "⚠ AIの利用上限(1日20回)に達したため、簡易版で処理しました。日本時間の夕方ごろに回復します。"
     : "⚠ AIに接続できなかったため、簡易版で処理しました。";
