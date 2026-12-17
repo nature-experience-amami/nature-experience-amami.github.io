@@ -97,7 +97,16 @@ async function handleAsk(body, env, cors) {
 
   // Geminiに渡すのは回答に使う項目だけにする(写真の一覧やページの場所は使わないのに量が多く、
   // まるごと渡すとGeminiの返事が遅くなってCloudflareの時間切れ(524)になることがあった)
-  const creaturesForAI = creatures.map((c) => ({
+  // 質問に月(「12月」「今月」など)があれば、その月が months に入っている生き物だけをAIに渡す。
+  // 全種を渡して選ばせると、軽いモデルが別の月の種を混ぜることがあった
+  // (2026-12-17、「12月に観察しやすい生き物は？」に months が7・9〜11月のスジブトヒラタクワガタを答えた)。
+  // 「12月にハブは見られる？」のように名前を聞かれた種は、月が合わなくても残す(「データにない」と答えないように)。
+  const askedMonth = findAskedMonth(message);
+  const candidates = askedMonth
+    ? creatures.filter((c) => (c.months || []).includes(askedMonth) || (c.name && String(message).toLowerCase().includes(c.name.toLowerCase())))
+    : creatures;
+
+  const creaturesForAI = candidates.map((c) => ({
     id: c.id,
     name: c.name,
     category_name: c.category_name,
@@ -139,7 +148,8 @@ ${message}`;
     withModel: true,
     isUsable: isUsableAskReply,
   });
-  const parsed = safeParseAsk(rawText, creatures, config, model);
+  // 絞ったあとの一覧で照合し、AIが渡していない種のIDを返しても写真カードに出さない
+  const parsed = safeParseAsk(rawText, candidates, config, model);
   return json(parsed, cors);
 }
 
@@ -393,6 +403,38 @@ async function callGemini(prompt, apiKey, options = {}) {
   // 答え直しがうまくいかなかったときは、最初の使えない返事を返す(呼び出し側が決まった文などに置き換える)
   if (unusable) return withModel ? unusable : unusable.text;
   throw lastError;
+}
+
+// 質問文から聞かれている月(1〜12)を1つだけ取り出す。無い・2つ以上あるときは null(絞らない)。
+// 日本語・中国語の「12月」「１２月」「十二月」、英語・スペイン語の月名(略さない形だけ。"mar"はスペイン語の「海」と同じなど)、「今月」「this month」などに対応
+const MONTH_NAMES = [
+  ["january", "enero"], ["february", "febrero"], ["march", "marzo"],
+  ["april", "abril"], ["may", "mayo"], ["june", "junio"],
+  ["july", "julio"], ["august", "agosto"], ["september", "septiembre", "setiembre"],
+  ["october", "octubre"], ["november", "noviembre"], ["december", "diciembre"],
+];
+const KANJI_MONTHS = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二"];
+
+function findAskedMonth(message) {
+  const text = String(message || "").normalize("NFKC").toLowerCase(); // 全角数字を半角に
+  const found = new Set();
+  for (const m of text.matchAll(/(\d{1,2})\s*月/g)) {
+    const n = Number(m[1]);
+    if (n >= 1 && n <= 12) found.add(n);
+  }
+  for (const m of text.matchAll(/(十[一二]|[一二三四五六七八九十])月/g)) {
+    found.add(KANJI_MONTHS.indexOf(m[1]) + 1);
+  }
+  MONTH_NAMES.forEach((names, i) => {
+    if (names.some((w) => new RegExp(`\\b${w}\\b`).test(text))) found.add(i + 1);
+  });
+  // 英語の "may"(〜かもしれない)は月と区別できないので、"in may" のときだけ月とみなす
+  if (found.has(5) && !/\bmayo\b|\bin may\b/.test(text) && !/5\s*月|五月/.test(text)) found.delete(5);
+  // 「今月」など。月は日本時間で数える
+  if (/今月|this month|este mes|這個月|这个月|本月/.test(text)) {
+    found.add(Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo", month: "numeric" })));
+  }
+  return found.size === 1 ? [...found][0] : null;
 }
 
 // Geminiがコードブロック(```json ... ```)を付けてしまった場合も剥がしてから解析する。
