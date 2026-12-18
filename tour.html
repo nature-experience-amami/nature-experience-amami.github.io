@@ -537,6 +537,171 @@
 
   /* MOBILE */
 
+  /* PRICE CALCULATOR */
+
+  .calc-toggle{
+    margin-top:1.5rem;
+    background:var(--night);
+    border:1px solid rgba(232,163,61,.5);
+    border-radius:4px;
+  }
+
+  .calc-toggle summary{
+    cursor:pointer;
+    list-style:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:1rem 1.5rem;
+    color:var(--amber);
+    font-weight:700;
+  }
+
+  .calc-toggle summary::-webkit-details-marker{
+    display:none;
+  }
+
+  .calc-toggle summary::after{
+    content:"＋";
+  }
+
+  .calc-toggle[open] summary::after{
+    content:"－";
+  }
+
+  .calc-toggle summary:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:2px;
+  }
+
+  .calc{
+    border-top:1px solid rgba(234,242,233,.12);
+    padding:1.5rem 2.5rem 2rem;
+  }
+
+  .calc-lead{
+    color:rgba(234,242,233,.65);
+    font-size:.9rem;
+  }
+
+  .calc-body{
+    display:grid;
+    gap:0 3rem;
+  }
+
+  .calc-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:1.1rem 0;
+    border-bottom:1px solid rgba(234,242,233,.1);
+  }
+
+  .calc-name{
+    font-weight:700;
+  }
+
+  .calc-name small{
+    display:block;
+    font-weight:400;
+    font-size:.85rem;
+    color:rgba(234,242,233,.6);
+  }
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    flex-shrink:0;
+  }
+
+  .stepper button{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:transparent;
+    border:1px solid rgba(234,242,233,.35);
+    color:var(--moonlight);
+    font-size:1.3rem;
+    cursor:pointer;
+  }
+
+  .stepper button:disabled{
+    opacity:.3;
+    cursor:default;
+  }
+
+  .stepper button:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:2px;
+  }
+
+  .stepper output{
+    min-width:4.2em;
+    text-align:center;
+    font-family:'Shippori Mincho',serif;
+    font-size:1.3rem;
+    font-weight:700;
+  }
+
+  .calc-breakdown{
+    list-style:none;
+    padding:1rem 0;
+    border-bottom:1px solid rgba(234,242,233,.12);
+    font-size:.92rem;
+    color:rgba(234,242,233,.75);
+  }
+
+  .calc-breakdown li{
+    display:flex;
+    justify-content:space-between;
+    gap:1rem;
+    padding:.15rem 0;
+  }
+
+  .calc-breakdown li.solo{
+    color:var(--amber);
+  }
+
+  .calc-total{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:.5rem;
+    padding-top:1rem;
+    font-weight:700;
+  }
+
+  .calc-total .yen{
+    font-family:'Shippori Mincho',serif;
+    font-size:2.4rem;
+    color:var(--amber);
+  }
+
+  .calc-total small{
+    font-weight:400;
+    font-size:.85rem;
+    color:rgba(234,242,233,.65);
+  }
+
+  .calc-note{
+    font-size:.8rem;
+    color:rgba(234,242,233,.6);
+    margin-top:.6rem;
+  }
+
+  @media(min-width:900px){
+    .calc-body{
+      grid-template-columns:1.1fr 1fr;
+    }
+
+    .calc-result{
+      align-self:end;
+    }
+  }
+
   @media(max-width:700px){
 
     .header-inner{
@@ -571,6 +736,23 @@
 
     .price-card{
       padding:1.6rem;
+    }
+
+    .calc{
+      padding:1.2rem 1.2rem 1.6rem;
+    }
+
+    .stepper{
+      gap:.4rem;
+    }
+
+    .stepper button{
+      width:40px;
+      height:40px;
+    }
+
+    .stepper output{
+      min-width:3.6em;
     }
 
     .meeting-card{
@@ -733,6 +915,69 @@
         </div>
 
       </div>
+
+      <details class="calc-toggle">
+
+        <summary>料金の目安を計算する</summary>
+
+        <div class="calc" id="price-calc">
+
+          <p class="calc-lead">人数と延長時間を選ぶと合計が出ます。</p>
+
+          <div class="calc-body">
+
+            <div>
+
+              <div class="calc-row">
+                <span class="calc-name">大人<small>1名 6,000円</small></span>
+                <div class="stepper" data-key="adult" data-min="1" data-max="30" data-unit="名">
+                  <button type="button" aria-label="大人を減らす">−</button>
+                  <output aria-live="polite">2名</output>
+                  <button type="button" aria-label="大人を増やす">＋</button>
+                </div>
+              </div>
+
+              <div class="calc-row">
+                <span class="calc-name">小学生以下<small>1名 3,000円</small></span>
+                <div class="stepper" data-key="child" data-min="0" data-max="30" data-unit="名">
+                  <button type="button" aria-label="小学生以下を減らす">−</button>
+                  <output aria-live="polite">0名</output>
+                  <button type="button" aria-label="小学生以下を増やす">＋</button>
+                </div>
+              </div>
+
+              <div class="calc-row">
+                <span class="calc-name">延長<small>1グループ 1時間 2,000円</small></span>
+                <div class="stepper" data-key="ext" data-min="0" data-max="3" data-unit="時間">
+                  <button type="button" aria-label="延長を減らす">−</button>
+                  <output aria-live="polite">0時間</output>
+                  <button type="button" aria-label="延長を増やす">＋</button>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="calc-result">
+
+              <ul class="calc-breakdown"></ul>
+
+              <div class="calc-total">
+                <span>合計の目安</span>
+                <span><span class="yen">12,000</span> 円 <small>（現金）</small></span>
+              </div>
+
+              <p class="calc-note">
+                大人1名でご参加の場合は、おひとり様料金1,000円が加わります。<br>
+                税・保険料込み。正式な料金はご予約時にお伝えします。
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </details>
 
       <div class="time-message">
 
@@ -1150,6 +1395,44 @@
   </div>
 
 </footer>
+
+<script>
+{
+  const calc = document.getElementById('price-calc');
+  const PRICE = { adult: 6000, child: 3000, ext: 2000, solo: 1000 };
+  const state = { adult: 2, child: 0, ext: 0 };
+  const yen = n => n.toLocaleString('ja-JP');
+
+  const draw = () => {
+    calc.querySelectorAll('.stepper').forEach(s => {
+      const k = s.dataset.key;
+      const [minus, plus] = s.querySelectorAll('button');
+      s.querySelector('output').textContent = state[k] + s.dataset.unit;
+      minus.disabled = state[k] <= Number(s.dataset.min);
+      plus.disabled = state[k] >= Number(s.dataset.max);
+    });
+
+    const lines = [[`大人 ${state.adult}名 × 6,000円`, state.adult * PRICE.adult, '']];
+    if (state.child) lines.push([`小学生以下 ${state.child}名 × 3,000円`, state.child * PRICE.child, '']);
+    if (state.adult + state.child === 1) lines.push(['おひとり様料金', PRICE.solo, 'solo']);
+    if (state.ext) lines.push([`延長 ${state.ext}時間 × 2,000円`, state.ext * PRICE.ext, '']);
+
+    calc.querySelector('.calc-breakdown').innerHTML = lines
+      .map(([label, v, cls]) => `<li class="${cls}"><span>${label}</span><span>${yen(v)}円</span></li>`)
+      .join('');
+    calc.querySelector('.yen').textContent = yen(lines.reduce((sum, l) => sum + l[1], 0));
+  };
+
+  calc.querySelectorAll('.stepper').forEach(s => {
+    const k = s.dataset.key;
+    const [minus, plus] = s.querySelectorAll('button');
+    minus.addEventListener('click', () => { state[k]--; draw(); });
+    plus.addEventListener('click', () => { state[k]++; draw(); });
+  });
+
+  draw();
+}
+</script>
 
 </body>
 </html>
