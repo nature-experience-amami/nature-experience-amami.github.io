@@ -172,20 +172,23 @@ Return ONLY this JSON shape, with no extra text and no markdown code fences:
   "name": "the representative/booking person's full name, or empty string",
   "phone": "phone number exactly as written, or empty string",
   "email": "email address exactly as written, or empty string",
-  "desiredDate": "YYYY-MM-DD if a specific calendar date is clearly stated, or empty string",
+  "desiredDate": "the first-choice date (第1希望, or the only date given) as YYYY-MM-DD if a specific calendar date is clearly stated, or empty string",
+  "desiredDate2": "the second-choice date (第2希望) as YYYY-MM-DD, or empty string",
+  "desiredDate3": "the third-choice date (第3希望) as YYYY-MM-DD, or empty string",
   "people": "number of participants as a digit string, or empty string",
   "hotel": "the name of the hotel/accommodation they are staying at, or empty string",
   "creatures": "a 、-separated list of specific creatures/animals they want to see, in Japanese, or empty string",
   "participants": [{"name": "full name", "age": "age as a string", "shoeSize": "e.g. 26.5cm"}]
 }
+The site's contact form sends the first/second/third choice dates as fields named date_1, date_2 and date_3; map them to desiredDate, desiredDate2 and desiredDate3. If the customer lists several candidate dates in free text (e.g. "第1希望1月5日、第2希望1月6日"), keep their order. If they want a multi-day tour over consecutive dates without ranking them, put the dates in order of the calendar.
 participants should list every individual participant explicitly named with at least a name; use an empty array if none are named individually.
 
 [Example]
 Input email:
-"9月20日にツアーを希望します。参加者は田中一郎 40歳 27.0cmと田中花恵 38歳 23.5cmです。宿泊先はオリエントホテル奄美です。ハブとオットンガエルが見たいです。"
+"9月20日にツアーを希望します。第2希望は9月21日です。参加者は田中一郎 40歳 27.0cmと田中花恵 38歳 23.5cmです。宿泊先はオリエントホテル奄美です。ハブとオットンガエルが見たいです。"
 
 Correct output (note that 田中一郎, 田中花恵, and オリエントホテル奄美 are copied exactly, character-for-character, from the input — NOT changed to different, even similar-sounding, names):
-{"name":"","phone":"","email":"","desiredDate":"${today.slice(0, 4)}-09-20","people":"2","hotel":"オリエントホテル奄美","creatures":"ハブ、オットンガエル","participants":[{"name":"田中一郎","age":"40","shoeSize":"27.0cm"},{"name":"田中花恵","age":"38","shoeSize":"23.5cm"}]}
+{"name":"","phone":"","email":"","desiredDate":"${today.slice(0, 4)}-09-20","desiredDate2":"${today.slice(0, 4)}-09-21","desiredDate3":"","people":"2","hotel":"オリエントホテル奄美","creatures":"ハブ、オットンガエル","participants":[{"name":"田中一郎","age":"40","shoeSize":"27.0cm"},{"name":"田中花恵","age":"38","shoeSize":"23.5cm"}]}
 
 [Email text to extract from]
 ${text}`;
@@ -201,6 +204,12 @@ ${text}`;
   if (!parsed) return json({ error: "failed to parse AI response" }, cors, 502);
 
   return json(verifyAgainstSource(parsed, text), cors);
+}
+
+// 日付は YYYY-MM-DD の形のときだけ使う(アプリの日付欄に入らない形は空にする)
+function isoDate(value) {
+  const v = String(value || "").trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
 }
 
 // AIが固有名詞を「それっぽい別の言葉」に書き換えてしまうことがあるため、
@@ -227,7 +236,9 @@ function verifyAgainstSource(parsed, sourceText) {
     name: check(parsed.name),
     phone: check(parsed.phone),
     email: check(parsed.email),
-    desiredDate: parsed.desiredDate || "", // YYYY-MM-DD形式に変換済みのため、本文との一致チェックはしない
+    desiredDate: isoDate(parsed.desiredDate), // YYYY-MM-DD形式に変換済みのため、本文との一致チェックはしない(形だけ確かめる)
+    desiredDate2: isoDate(parsed.desiredDate2), // 第2・第3希望日(2026-12-19〜)。古いアプリは読まないだけで困らない
+    desiredDate3: isoDate(parsed.desiredDate3),
     people: parsed.people || "", // 人数は本文中の人数表記と文字列が一致するとは限らないため、一致チェックはしない
     hotel: check(parsed.hotel),
     creatures: creatures.join("、"),
