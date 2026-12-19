@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="予約管理">
   <!-- app.js・style.cssを更新したら、この?v=の数字を上げること
        (ホーム画面に追加したアプリでも「🔄 更新を確認」ボタンで最新版に切り替わる) -->
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header>
@@ -71,7 +71,7 @@
     </div>
     <section class="toolbar">
       <input id="historySearch" type="search" placeholder="氏名・ホテル・生き物で検索">
-      <input id="historyDate" type="date" title="希望日で絞り込み">
+      <input id="historyDate" type="date" title="希望日・確定日で絞り込み">
       <button id="clearHistoryDate" class="ghost">日付をクリア</button>
     </section>
     <section id="historyList" class="cards"></section>
@@ -110,7 +110,9 @@
         <label>代表者氏名<input id="name"></label>
         <label>電話<input id="phone"></label>
         <label>メール<input id="email"></label>
-        <label>希望日<input id="desiredDate" type="date"></label>
+        <label>第1希望日<input id="desiredDate" type="date"></label>
+        <label>第2希望日<input id="desiredDate2" type="date"></label>
+        <label>第3希望日<input id="desiredDate3" type="date"></label>
         <label>人数<input id="people" type="number" min="1"></label>
         <label>ホテル<input id="hotel"></label>
         <label>観察したい生き物<input id="creatures" placeholder="例：ヘビ、カエル"></label>
@@ -134,7 +136,7 @@
         <h3>日程メモ</h3>
         <p>希望日が埋まっている場合の候補日を、ここで簡単に設定できます。</p>
         <div class="grid">
-          <label>希望日の状態
+          <label>第1希望日の状態
             <select id="dateStatus">
               <option value="available">空き</option>
               <option value="booked">他のお客様のガイド</option>
@@ -169,6 +171,6 @@
   </div>
 </section>
 
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
