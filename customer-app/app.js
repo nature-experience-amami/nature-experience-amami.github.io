@@ -225,6 +225,20 @@ function statusLabel(status){return {pending:"未確定",confirmed:"予約確定
 // (status は completed/cancelled に変わるため、kind:"personal" で見分ける)
 function isPersonal(r){return r.status==="personal"||r.kind==="personal"}
 function isHistory(r){return r.status==="completed"||r.status==="cancelled"}
+// 第1〜第3希望日(フォームで聞いている3つ)。desiredDate が第1希望(前の版のデータもそのまま読める)
+function desiredDates(r){return [r.desiredDate,r.desiredDate2,r.desiredDate3].filter(Boolean)}
+// 確定した日(2日間のツアーなら2つ)。未確定に戻した後は、次に確定する時のチェックの初期値として残す
+function confirmedDates(r){return Array.isArray(r.confirmedDates)?r.confirmedDates.filter(Boolean).sort():[]}
+// 一覧の並び順・履歴の月分け・カードの日付に使う日。確定していれば確定日、まだなら第1希望日
+function mainDate(r){const c=r.status!=="pending"?confirmedDates(r):[];return c[0]||r.desiredDate||""}
+function shortDate(d){const [,m,day]=d.split("-");return `${parseInt(m,10)}/${parseInt(day,10)}`}
+function cardDateText(r){
+  const c=r.status!=="pending"?confirmedDates(r):[];
+  if(c.length) return c.length>1?`${fmt(c[0])}・${c.slice(1).map(shortDate).join("・")}`:fmt(c[0]);
+  const d=desiredDates(r);
+  if(d.length>1) return `${fmt(r.desiredDate||d[0])}（第${d.length}希望まで）`;
+  return fmt(r.desiredDate);
+}
 function updateStats(){
   // 「自分の予定」は問い合わせではないので、集計には含めない。
   // 「全件」は終了・キャンセルを含めず、未確定+予約確定の合計とする。
@@ -248,7 +262,7 @@ function cardHtml(r){
   }
   return `
     <article class="card${r.status==="completed"?" completed":""}${r.status==="cancelled"?" cancelled":""}" data-id="${r.id}">
-      <div class="card-top"><div><div class="name">${esc(r.name||"氏名未入力")}</div><div class="date">${fmt(r.desiredDate)}</div></div>
+      <div class="card-top"><div><div class="name">${esc(r.name||"氏名未入力")}</div><div class="date">${esc(cardDateText(r))}</div></div>
       <span class="tag ${r.status}">${statusLabel(r.status)}</span></div>
       <div class="meta">${esc(r.people||"人数未入力")}名　${esc(r.creatures||"生き物未入力")}　${esc(r.hotel||"ホテル未入力")}</div>
       ${r.status==="cancelled"?`<div class="meta">理由: ${esc(r.cancelReason||"未記入")}</div>`:""}
@@ -276,7 +290,7 @@ function render(){
     if(isHistory(r)) return false;
     const text=[r.name,r.hotel,r.creatures,r.phone,r.email,r.notes].join(" ").toLowerCase();
     return (!q||text.includes(q))&&(f==="all"||r.status===f);
-  }).sort((a,b)=>(a.desiredDate||"").localeCompare(b.desiredDate||""));
+  }).sort((a,b)=>mainDate(a).localeCompare(mainDate(b)));
   $("list").innerHTML=rows.length?rows.map(cardHtml).join(""):"<div class='card'>まだ問い合わせはありません。「＋ 新規問い合わせ」から試せます。</div>";
   document.querySelectorAll("#list .card[data-id]").forEach(el=>el.onclick=()=>showDetail(el.dataset.id));
 }
@@ -288,8 +302,9 @@ function renderHistory(){
   const rows=records.filter(r=>{
     if(!isHistory(r)) return false;
     const text=[r.name,r.hotel,r.creatures,r.cancelReason,r.notes].join(" ").toLowerCase();
-    return (!q||text.includes(q))&&(!d||r.desiredDate===d);
-  }).sort((a,b)=>(a.desiredDate||"").localeCompare(b.desiredDate||""));
+    // 日付の絞り込みは、第1〜第3希望日と確定日のどれかが合えば出す
+    return (!q||text.includes(q))&&(!d||[...desiredDates(r),...confirmedDates(r)].includes(d));
+  }).sort((a,b)=>mainDate(a).localeCompare(mainDate(b)));
   if(!rows.length){
     $("historyList").innerHTML="<div class='card'>該当する履歴はありません。</div>";
     return;
@@ -298,7 +313,7 @@ function renderHistory(){
   const thisMonth=today().slice(0,7);
   const current=[], byMonth={};
   rows.forEach(r=>{
-    const ym=(r.desiredDate||"").slice(0,7);
+    const ym=mainDate(r).slice(0,7);
     if(!ym||ym>=thisMonth) current.push(r);
     else (byMonth[ym]=byMonth[ym]||[]).push(r);
   });
@@ -337,7 +352,7 @@ $("saveScheduleBtn").onclick=()=>{
   records.push(r);save();render();closeScheduleEditor();
 };
 function resetEditor(){
-  ["rawText","name","phone","email","desiredDate","people","hotel","creatures","notes","alt1","alt2","reply"].forEach(id=>$(id).value="");
+  ["rawText","name","phone","email","desiredDate","desiredDate2","desiredDate3","people","hotel","creatures","notes","alt1","alt2","reply"].forEach(id=>$(id).value="");
   $("parsedArea").classList.add("hidden"); $("missing").innerHTML="";
   parsedParticipants=[]; $("participantFieldsEditor").innerHTML="";
   setAiStatus($("parseStatus"),""); setAiStatus($("replyStatus"),"");
@@ -386,7 +401,29 @@ function parseText(t){
   else if(monthDay){
     const y=new Date().getFullYear(); desired=`${y}-${String(monthDay[1]).padStart(2,"0")}-${String(monthDay[2]).padStart(2,"0")}`;
   }
-  return {name,phone:phone?.[0]||"",email:email?.[0]||"",desiredDate:desired,people:people?.[1]||"",hotel,creatures:creatures.join("、")};
+  const form=parseFormDates(t);
+  return {name,phone:phone?.[0]||"",email:email?.[0]||"",desiredDate:form[0]||desired,desiredDate2:form[1]||"",desiredDate3:form[2]||"",people:people?.[1]||"",hotel,creatures:creatures.join("、")};
+}
+// サイトのお問い合わせフォームのメールにある第1〜第3希望日(date_1〜date_3、または「第1希望」など)を機械的に読む。項目名と日付のあいだに改行があっても読む。
+// AIが使えない時や、AIが第2・第3希望を返さない時(前の版のWorker)の保険。読めない日は空のまま
+function parseFormDates(t){
+  const out=["","",""];
+  const re=/(?:date_([123])|第\s*([123１２３一二三])\s*希望(?:日)?)[^0-9]{0,12}(?:(20\d{2})\s*[-\/年]\s*(\d{1,2})\s*[-\/月]\s*(\d{1,2})|(\d{1,2})\s*[\/月]\s*(\d{1,2}))/g;
+  const num={"1":0,"2":1,"3":2,"１":0,"２":1,"３":2,"一":0,"二":1,"三":2};
+  let m;
+  while((m=re.exec(t))){
+    const i=num[m[1]||m[2]];
+    if(out[i]) continue;
+    let y=m[3],mo=m[4]||m[6],d=m[5]||m[7];
+    if(!y){
+      // 年が書かれていない時は、今日以降で一番近いその月日にする(Workerと同じ考え方)
+      const now=new Date();y=now.getFullYear();
+      const cand=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      if(cand<today()) y++;
+    }
+    out[i]=`${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  }
+  return out;
 }
 function parseParticipants(t){
   const results=[];
@@ -439,6 +476,8 @@ function buildTemplateReply(){
     if(st!=="available"&&alts.length) s+=`近い日程ですと${alts.join("、または")}でしたら空いておりますが、いかがでしょうか？\n`;
     else if(st!=="available") s+="\n";
   }
+  const others=[$("desiredDate2").value,$("desiredDate3").value].filter(Boolean).map(fmt);
+  if(others.length) s+=`第2希望以降のご希望日(${others.join("、")})も承知しました。\n`;
   if($("creatures").value)s+=`観察をご希望の生き物は${$("creatures").value}とのこと、承知しました。\n`;
   if(miss.length){
     s+=`\nご予約・日程調整のため、以下についてお知らせください。\n`;
@@ -454,6 +493,9 @@ async function makeReply(){
   const context={
     name:$("name").value||"お客様",
     desiredDate:$("desiredDate").value?fmt($("desiredDate").value):"",
+    // 第2・第3希望日。dateStatus(空き・埋まり)は第1希望日についての状態
+    desiredDate2:$("desiredDate2").value?fmt($("desiredDate2").value):"",
+    desiredDate3:$("desiredDate3").value?fmt($("desiredDate3").value):"",
     dateStatus:$("dateStatus").value,
     alt1:$("alt1").value?fmt($("alt1").value):"",
     alt2:$("alt2").value?fmt($("alt2").value):"",
@@ -491,7 +533,7 @@ $("parseBtn").onclick=async()=>{
   let p,participants;
   try{
     const ai=await callWorker("parseInquiry",{text:raw});
-    p={name:ai.name||"",phone:ai.phone||"",email:ai.email||"",desiredDate:ai.desiredDate||"",people:ai.people||"",hotel:ai.hotel||"",creatures:ai.creatures||""};
+    p={name:ai.name||"",phone:ai.phone||"",email:ai.email||"",desiredDate:ai.desiredDate||"",desiredDate2:ai.desiredDate2||"",desiredDate3:ai.desiredDate3||"",people:ai.people||"",hotel:ai.hotel||"",creatures:ai.creatures||""};
     participants=Array.isArray(ai.participants)?ai.participants:[];
     setAiStatus($("parseStatus"),"");
   }catch(err){
@@ -501,6 +543,7 @@ $("parseBtn").onclick=async()=>{
     setAiStatus($("parseStatus"),aiFallbackMessage(err));
   }
   btn.disabled=false;btn.textContent=original;
+  fillFormDates(p,raw);
   Object.entries(p).forEach(([k,v])=>{if($(k))$(k).value=v});
   $("parsedArea").classList.remove("hidden"); renderMissing();
   parsedParticipants=participants;
@@ -515,7 +558,7 @@ $("makeReply").onclick=makeReply;
 $("copyReply").onclick=async()=>{await navigator.clipboard.writeText($("reply").value);$("copyReply").textContent="コピーしました";setTimeout(()=>$("copyReply").textContent="返信をコピー",1200)};
 $("saveBtn").onclick=()=>{
   syncParticipantEditorToState();
-  const r={id:Date.now().toString(),createdAt:today(),name:$("name").value,phone:$("phone").value,email:$("email").value,desiredDate:$("desiredDate").value,people:$("people").value,hotel:$("hotel").value,creatures:$("creatures").value,contactMethod:$("contactMethod").value,notes:$("notes").value,status:"pending",raw:$("rawText").value,reply:$("reply").value,participants:parsedParticipants};
+  const r={id:Date.now().toString(),createdAt:today(),name:$("name").value,phone:$("phone").value,email:$("email").value,desiredDate:$("desiredDate").value,desiredDate2:$("desiredDate2").value,desiredDate3:$("desiredDate3").value,people:$("people").value,hotel:$("hotel").value,creatures:$("creatures").value,contactMethod:$("contactMethod").value,notes:$("notes").value,status:"pending",raw:$("rawText").value,reply:$("reply").value,participants:parsedParticipants};
   records.push(r);save();render();$("editor").classList.add("hidden");alert("保存しました。現在は未確定として登録されています。");
 };
 function participantFormHtml(prefix,p,i){
@@ -620,6 +663,11 @@ function syncParticipantEditorToState(){
   parsedParticipants=updated;
 }
 bindParticipantTabs($("participantFieldsEditor"),"np",()=>parsedParticipants,v=>{parsedParticipants=v;});
+// AIが読めなかった希望日だけ、フォームのメールの形(date_1〜date_3など)から補う
+function fillFormDates(p,text){
+  const form=parseFormDates(text);
+  ["desiredDate","desiredDate2","desiredDate3"].forEach((k,i)=>{if(!p[k]&&form[i]) p[k]=form[i];});
+}
 // 返信メールなど、後から届いた文章を読み取って既存の問い合わせに反映する。
 // 「代表者氏名」のような基本項目は、すでに入力済みなら上書きしない(誤読で消さないため)。
 // 参加者情報は、まだ確定していないタブだけを新しい内容で置き換える(確定済みは保護する)。
@@ -627,7 +675,7 @@ async function applyFollowupText(r,text){
   let p,extracted,aiErr=null;
   try{
     const ai=await callWorker("parseInquiry",{text});
-    p={name:ai.name||"",phone:ai.phone||"",email:ai.email||"",desiredDate:ai.desiredDate||"",people:ai.people||"",hotel:ai.hotel||"",creatures:ai.creatures||""};
+    p={name:ai.name||"",phone:ai.phone||"",email:ai.email||"",desiredDate:ai.desiredDate||"",desiredDate2:ai.desiredDate2||"",desiredDate3:ai.desiredDate3||"",people:ai.people||"",hotel:ai.hotel||"",creatures:ai.creatures||""};
     extracted=Array.isArray(ai.participants)?ai.participants:[];
   }catch(err){
     console.error("AI読み取りに失敗、簡易抽出にフォールバックします",err);
@@ -635,7 +683,8 @@ async function applyFollowupText(r,text){
     p=parseText(text);
     extracted=parseParticipants(text);
   }
-  ["name","phone","email","desiredDate","people","hotel"].forEach(key=>{
+  fillFormDates(p,text);
+  ["name","phone","email","desiredDate","desiredDate2","desiredDate3","people","hotel"].forEach(key=>{
     if(!r[key]&&p[key]) r[key]=p[key];
   });
   if(p.creatures){
@@ -707,6 +756,25 @@ function showScheduleDetail(r,id){
   };
   $("deleteRecord").onclick=()=>{if(confirm("この予定を削除しますか？")){records=records.filter(x=>x.id!==id);save();refreshAll();$("detailModal").classList.add("hidden")}};
 }
+function desiredDatesText(r){
+  const d=[r.desiredDate,r.desiredDate2,r.desiredDate3];
+  const parts=d.map((x,i)=>x?`第${i+1} ${shortDate(x)}`:"").filter(Boolean);
+  return parts.length?parts.join("・"):"未入力";
+}
+// 未確定の時だけ出す「日程を確定」欄。希望日にチェックを付けて(2日間なら2つ)確定する。
+// 希望日以外の日に決まった時のために「別の日」も1つ選べる
+function confirmDatesHtml(r){
+  const picked=confirmedDates(r);
+  const desired=[r.desiredDate,r.desiredDate2,r.desiredDate3];
+  const rows=desired.map((d,i)=>d?`<label class="pick-row"><input type="checkbox" class="pick-date" value="${esc(d)}"${picked.includes(d)?" checked":""}> 第${i+1}希望　${fmtWithWeekday(d)}</label>`:"").join("");
+  const other=picked.find(d=>!desired.includes(d))||"";
+  return `
+    <h3>日程を確定</h3>
+    <p class="hint">決まった日にチェックを付けて押してください。2日間のツアーなら2つ選べます。</p>
+    ${rows}
+    <label class="pick-row"><input type="checkbox" id="pickOtherCheck"${other?" checked":""}> 別の日 <input type="date" id="pickOtherDate" value="${esc(other)}"></label>
+    <div class="actions"><button class="primary" id="confirmDates">✓ 選んだ日で予約確定</button></div>`;
+}
 const CONTACT_METHODS=["公式LINE","メール","電話","SNSのDM","SIMDEF","その他"];
 // 予約確定にすると基本情報は編集できないようにし、「未確定に戻す」で編集を解禁する。
 // 確定後に間違いに気づいた時は、一度未確定へ戻してから直せる、という運用に合わせている。
@@ -717,9 +785,10 @@ function detailInfoHtml(r){
       :"";
     return `
     <div class="detail-grid">
+      ${confirmedDates(r).length?`<div class="detail-item confirmed-day"><b>確定日</b>${confirmedDates(r).map(fmtWithWeekday).join("・")}</div>`:""}
       <div class="detail-item"><b>状態</b>${statusLabel(r.status)}</div>
       ${cancelNote}
-      <div class="detail-item"><b>希望日</b>${fmt(r.desiredDate)}</div>
+      <div class="detail-item"><b>希望日</b>${desiredDatesText(r)}</div>
       <div class="detail-item"><b>人数</b>${esc(r.people||"未入力")}名</div>
       <div class="detail-item"><b>観察希望</b>${esc(r.creatures||"未入力")}</div>
       <div class="detail-item"><b>電話</b>${esc(r.phone||"未入力")}</div>
@@ -734,7 +803,9 @@ function detailInfoHtml(r){
       <label>代表者氏名<input id="d-name" value="${esc(r.name)}"></label>
       <label>電話<input id="d-phone" value="${esc(r.phone)}"></label>
       <label>メール<input id="d-email" value="${esc(r.email)}"></label>
-      <label>希望日<input id="d-desiredDate" type="date" value="${esc(r.desiredDate)}"></label>
+      <label>第1希望日<input id="d-desiredDate" type="date" value="${esc(r.desiredDate)}"></label>
+      <label>第2希望日<input id="d-desiredDate2" type="date" value="${esc(r.desiredDate2)}"></label>
+      <label>第3希望日<input id="d-desiredDate3" type="date" value="${esc(r.desiredDate3)}"></label>
       <label>人数<input id="d-people" type="number" min="1" value="${esc(r.people)}"></label>
       <label>ホテル<input id="d-hotel" value="${esc(r.hotel)}"></label>
       <label>観察したい生き物<input id="d-creatures" value="${esc(r.creatures)}"></label>
@@ -759,11 +830,11 @@ function showDetail(id){
     </div>`).join("");
   $("detail").innerHTML=`
     ${detailInfoHtml(r)}
+    ${r.status==="pending"?confirmDatesHtml(r):""}
     <h3>備考</h3>
     <textarea id="detailNotes" rows="3" placeholder="アレルギー、特別なご要望、その他メモなど">${esc(r.notes||"")}</textarea>
     <h3>操作</h3>
     <div class="actions">
-      ${r.status==="pending"?'<button class="primary" id="toggleStatus">予約確定にする</button>':""}
       ${r.status==="confirmed"?'<button class="ghost" id="toggleStatus">未確定に戻す</button><button class="primary" id="completeBtn">ガイド終了にする</button>':""}
       ${r.status==="completed"?'<button class="ghost" id="uncompleteBtn">確定に戻す</button>':""}
       ${(r.status==="pending"||r.status==="confirmed")?'<button class="ghost" id="cancelBtn">キャンセル</button>':""}
@@ -788,6 +859,22 @@ function showDetail(id){
     </div>`;
   $("detailModal").classList.remove("hidden");
   if($("toggleStatus")) $("toggleStatus").onclick=()=>{r.status=r.status==="confirmed"?"pending":"confirmed";save();render();showDetail(id)};
+  if($("confirmDates")){
+    // 別の日を入れたら、チェックも自動で付ける
+    $("pickOtherDate").onchange=()=>{$("pickOtherCheck").checked=!!$("pickOtherDate").value;};
+    $("confirmDates").onclick=()=>{
+      const picked=[...document.querySelectorAll("#detail .pick-date:checked")].map(el=>el.value);
+      if($("pickOtherCheck").checked){
+        if(!$("pickOtherDate").value){alert("別の日の日付を入れてください。");return;}
+        picked.push($("pickOtherDate").value);
+      }
+      const dates=[...new Set(picked)].sort();
+      if(!dates.length){alert("確定する日にチェックを付けてください。");return;}
+      r.confirmedDates=dates;
+      r.status="confirmed";
+      save();render();showDetail(id);
+    };
+  }
   if($("completeBtn")) $("completeBtn").onclick=()=>{r.status="completed";save();refreshAll();showDetail(id)};
   if($("uncompleteBtn")) $("uncompleteBtn").onclick=()=>{r.status="confirmed";save();refreshAll();showDetail(id)};
   if($("cancelBtn")) $("cancelBtn").onclick=()=>{
@@ -803,7 +890,7 @@ function showDetail(id){
   $("deleteRecord").onclick=()=>{if(confirm("この問い合わせを削除しますか？")){records=records.filter(x=>x.id!==id);save();refreshAll();$("detailModal").classList.add("hidden")}};
   $("detailNotes").onchange=()=>{r.notes=$("detailNotes").value;save();};
   if(r.status==="pending"){
-    ["name","phone","email","desiredDate","people","hotel","creatures","contactMethod"].forEach(field=>{
+    ["name","phone","email","desiredDate","desiredDate2","desiredDate3","people","hotel","creatures","contactMethod"].forEach(field=>{
       const el=$(`d-${field}`);
       if(el) el.onchange=()=>{r[field]=el.value;save();render();showDetail(id);};
     });
