@@ -13,7 +13,8 @@ Japón que solo se encuentra en Amami Oshima y Tokunoshima, a menudo llamada
 Monumento Natural en 1921 y Monumento Natural Especial en 1963. Es nocturno y
 basa su actividad en madrigueras excavadas en grietas rocosas o huecos de
 árboles, alimentándose de frutos de shii (*Castanopsis*) y brotes tiernos. Se
-reproduce principalmente en primavera y otoño, con una cría por parto. Su
+reproduce sobre todo entre septiembre y abril aproximadamente, normalmente con
+una cría por parto. Su
 número disminuyó en su día por la depredación de gatos asilvestrados y la
 mangosta pequeña introducida, pero gracias a los esfuerzos de erradicación de
 la mangosta, la población se recupera en los últimos años. Es el animal
