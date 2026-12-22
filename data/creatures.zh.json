@@ -151,7 +151,7 @@
     "months_source": "notes",
     "activity": "nocturnal",
     "night_observable": null,
-    "description": "蠑螈科棘螈屬 *Echinotriton raffaellii*\n\n全長約14〜20公分。1月至4月左右為繁殖期。為奄美大島、請島、德之島的特有種，棲息於森\n林及農田周邊。冬季溫暖的日子裡會變得活躍，繁殖期會在水邊的落葉下產卵。體色為黑褐色，體\n表粗糙不平，肋骨突起和四肢末端帶有橙色。",
+    "description": "蠑螈科棘螈屬 *Echinotriton raffaellii*\n\n全長約11〜16公分。繁殖期從12月左右開始，2〜4月產卵。為奄美大島、請島、德之島的特有種，棲息於森\n林及農田周邊。冬季溫暖的日子裡會變得活躍，會在水邊的落葉下等處產卵。體色為黑褐色，體\n表粗糙不平，肋骨突起和四肢末端帶有橙色。",
     "photos": [
       "../images/creatures/amphibians/amami-ibo-imori/amami-ibo-imori_000001_20250119_20.jpg",
       "../images/creatures/amphibians/amami-ibo-imori/amami-ibo-imori_000002_20250123_22.jpg",
@@ -189,7 +189,7 @@
     "months_source": "notes",
     "activity": "nocturnal",
     "night_observable": null,
-    "description": "赤蛙科臭蛙屬 *Odorrana splendida*\n\n體長約7.4〜13.7公分。2月末至6月左右為繁殖期。棲息於山地源頭水流平緩的溪谷。被譽為日\n本最美麗的蛙類，已被鹿兒島縣指定為天然紀念物及國內稀有野生動物種，包括卵在內均禁止捕\n獲、轉讓。在海拔較高的溪流附近，天黑後有些地方能聽到它的鳴叫聲。在某些地點，即使是夏天\n下雨時也有可能見到它。",
+    "description": "赤蛙科臭蛙屬 *Odorrana splendida*\n\n體長約7.4〜13.7公分。1月下旬至5月左右為繁殖期(2〜3月最盛)。棲息於山地源頭水流平緩的溪谷。被譽為日\n本最美麗的蛙類，已被鹿兒島縣指定為天然紀念物，並被日本政府指定為國內稀有野生動植物種，包括卵在內均禁止捕\n獲、轉讓。在海拔較高的溪流附近，天黑後有些地方能聽到它的鳴叫聲。在某些地點，即使是夏天\n下雨時也有可能見到它。",
     "photos": [
       "../images/creatures/amphibians/amami-ishikawa-gaeru/amami-ishikawa-gaeru_000001_20250228_00.jpg",
       "../images/creatures/amphibians/amami-ishikawa-gaeru/amami-ishikawa-gaeru_000002_20250123_21.jpg",
@@ -370,7 +370,7 @@
     "months_source": "notes",
     "activity": "nocturnal",
     "night_observable": null,
-    "description": "赤蛙科棘蛙屬 *Babina subaspera*\n\n體長約9〜14公分。4月至10月為繁殖期。主要棲息於山地，但在農田和公園等地也能見到。濕\n度較高或下雨時會變得活躍，也常出現在道路上。雄性體型更大，除外來引入的牛蛙外，是日本體\n型最大的蛙類。它有5根腳趾，相當於拇指的部位有一根鋒利的棘刺，據認為是雄性之間爭鬥或抱\n對時使用的。已被鹿兒島縣指定為天然紀念物及國內稀有野生動物種，包括卵在內均禁止捕獲、轉\n讓。體型碩大、氣勢十足，一旦出現在路上很容易被發現。據說它的名字來源於它的叫聲。",
+    "description": "赤蛙科棘蛙屬 *Babina subaspera*\n\n體長約9〜14公分。4月至10月為繁殖期。主要棲息於山地，但在農田和公園等地也能見到。濕\n度較高或下雨時會變得活躍，也常出現在道路上。雄性體型更大，除外來引入的牛蛙外，是日本體\n型最大的蛙類。它有5根腳趾，相當於拇指的部位有一根鋒利的棘刺，據認為是雄性之間爭鬥或抱\n對時使用的。已被鹿兒島縣指定為天然紀念物，並被日本政府指定為國內稀有野生動植物種，包括卵在內均禁止捕獲、轉\n讓。體型碩大、氣勢十足，一旦出現在路上很容易被發現。據說它的名字來源於它的叫聲。",
     "photos": [
       "../images/creatures/amphibians/otton-gaeru/otton-gaeru_000001_20250228_22.jpg",
       "../images/creatures/amphibians/otton-gaeru/otton-gaeru_000002_20250228_22.jpg",
@@ -1963,7 +1963,7 @@
     "months_source": "notes",
     "activity": "nocturnal",
     "night_observable": null,
-    "description": "兔科奄美兔屬 *Pentalagus furnessi*\n\n體長約41〜51公分，體重1.3〜2.7千克。僅分布於奄美大島和德之島的日本固有種，因保留\n了濃厚的原始特徵而被稱為\"活化石\"。1921年被指定為天然紀念物，1963年升格為特別天然\n紀念物。夜行性，以岩洞或樹洞中挖掘的巢穴為據點活動，以椎樹果實和嫩芽為食。繁殖期為春\n季和秋季前後，每胎產1隻幼崽。曾因野化家貓及獴(*Urva auropunctata*)的捕食而數量減少，但隨著\n滅獴工作的推進，近年來種群數量呈恢復趨勢。它是夜間生態之旅的象徵性動物，在林道上不時\n能與蹦跳而過的它不期而遇。",
+    "description": "兔科奄美兔屬 *Pentalagus furnessi*\n\n體長約41〜51公分，體重1.3〜2.7千克。僅分布於奄美大島和德之島的日本固有種，因保留\n了濃厚的原始特徵而被稱為\"活化石\"。1921年被指定為天然紀念物，1963年升格為特別天然\n紀念物。夜行性，以岩洞或樹洞中挖掘的巢穴為據點活動，以椎樹果實和嫩芽為食。繁殖多集\n中在9月至隔年4月左右，通常每胎產1隻幼崽。曾因野化家貓及獴(*Urva auropunctata*)的捕食而數量減少，但隨著\n滅獴工作的推進，近年來種群數量呈恢復趨勢。它是夜間生態之旅的象徵性動物，在林道上不時\n能與蹦跳而過的它不期而遇。",
     "photos": [
       "../images/creatures/mammals/amami-kuro-usagi/amami-kuro-usagi_000001_20260221_21.jpg",
       "../images/creatures/mammals/amami-kuro-usagi/amami-kuro-usagi_000002_20250301_20.jpg",
