@@ -8,7 +8,7 @@
 <meta property="og:title" content="Escarabajo Buceador Leonado | Nature Experience Amami">
 <meta property="og:description" content="Escarabajo Buceador Leonado — Amami Oshima, Japan. Nature Experience Amami.">
 <meta property="og:url" content="https://nature-experience-amami.github.io/es/creatures/aquatic-insects/tobiiro-gengoro.html">
-<meta property="og:image" content="https://nature-experience-amami.github.io/images/creatures/mammals/amami-kuro-usagi/amami-kuro-usagi_000002_20250301_20.jpg">
+<meta property="og:image" content="https://nature-experience-amami.github.io/images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nature Experience Amami">
 <meta property="og:locale" content="es_ES">
@@ -329,7 +329,7 @@ footer{
 
   <section class="creature-hero">
     <div class="hero-photo">
-      <div class="placeholder">Foto próximamente</div>
+      <img src="../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg" alt="Escarabajo Buceador Leonado">
     </div>
     <div class="hero-info">
       <p class="category">AQUATIC-INSECTS / Insectos acuáticos</p>
@@ -349,7 +349,7 @@ footer{
   <section class="gallery-section">
     <p class="section-label">PHOTOGRAPHS</p>
     <h2 class="gallery-title">Descubra Escarabajo Buceador Leonado en los bosques de Amami</h2>
-    <div class="gallery-empty">Las fotos estarán disponibles pronto. Mientras tanto, puede leer sobre este animal a continuación.</div>
+    <div class="gallery"><figure><img class="gallery-photo" src="../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg" alt="Escarabajo Buceador Leonado"></figure></div>
   </section>
 
   <div class="content">
@@ -412,7 +412,7 @@ plantas acuáticas y en arrozales abandonados.</p>
     document.getElementById("lightbox").classList.remove("open");
   };
 
-  var photos = [];
+  var photos = ["../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg", "../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg"];
   if (typeof photos !== 'undefined' && Array.isArray(photos) && photos.length > 0) {
     var shuffled = photos.slice().sort(function(){ return Math.random() - 0.5; });
     var allImgElements = document.querySelectorAll('.hero-photo img, .gallery figure img');

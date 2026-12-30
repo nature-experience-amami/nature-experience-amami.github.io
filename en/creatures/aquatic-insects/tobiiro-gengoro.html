@@ -8,7 +8,7 @@
 <meta property="og:title" content="Tawny Diving Beetle | Nature Experience Amami">
 <meta property="og:description" content="Tawny Diving Beetle — Amami Oshima, Japan. Nature Experience Amami.">
 <meta property="og:url" content="https://nature-experience-amami.github.io/en/creatures/aquatic-insects/tobiiro-gengoro.html">
-<meta property="og:image" content="https://nature-experience-amami.github.io/images/creatures/mammals/amami-kuro-usagi/amami-kuro-usagi_000002_20250301_20.jpg">
+<meta property="og:image" content="https://nature-experience-amami.github.io/images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nature Experience Amami">
 <meta property="og:locale" content="en_US">
@@ -329,7 +329,7 @@ footer{
 
   <section class="creature-hero">
     <div class="hero-photo">
-      <div class="placeholder">Photo coming soon</div>
+      <img src="../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg" alt="Tawny Diving Beetle">
     </div>
     <div class="hero-info">
       <p class="category">AQUATIC-INSECTS / Aquatic Insects</p>
@@ -348,7 +348,7 @@ footer{
   <section class="gallery-section">
     <p class="section-label">PHOTOGRAPHS</p>
     <h2 class="gallery-title">Meet the Tawny Diving Beetle in Amami&#x27;s Forests</h2>
-    <div class="gallery-empty">Photos are coming soon. In the meantime, you can still read about this creature below.</div>
+    <div class="gallery"><figure><img class="gallery-photo" src="../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg" alt="Tawny Diving Beetle"></figure></div>
   </section>
 
   <div class="content">
@@ -410,7 +410,7 @@ shallow ponds rich in aquatic plants and in abandoned rice paddies.</p>
     document.getElementById("lightbox").classList.remove("open");
   };
 
-  var photos = [];
+  var photos = ["../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg", "../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg"];
   if (typeof photos !== 'undefined' && Array.isArray(photos) && photos.length > 0) {
     var shuffled = photos.slice().sort(function(){ return Math.random() - 0.5; });
     var allImgElements = document.querySelectorAll('.hero-photo img, .gallery figure img');

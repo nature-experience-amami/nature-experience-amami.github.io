@@ -1025,6 +1025,29 @@
     "page_path": "creatures/aquatic-insects/satou-kara-himedoromushi.html"
   },
   {
+    "id": "tobiiro-gengoro",
+    "name": "Tawny Diving Beetle",
+    "category": "aquatic-insects",
+    "category_name": "Aquatic Insects",
+    "months": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "months_source": "notes",
+    "activity": "nocturnal",
+    "night_observable": null,
+    "description": "Diving beetle family, genus Cybister. *Cybister sugillatus* Erichson, 1834\n\nGrows to about 18-25mm. Found in Japan in the Ryukyu Islands (from\nNakanoshima southward) and the Daito Islands, and abroad in China, Taiwan,\nSoutheast Asia, and South Asia. It closely resembles the black diving beetle,\nbut its body is a slightly slenderer oval, and its upper surface is glossy\ngreen to blackish brown. Among the closely related species distributed in the\nRyukyu Islands, it is considered relatively stable in numbers. It lives in\nshallow ponds rich in aquatic plants and in abandoned rice paddies.",
+    "photos": [
+      "../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg",
+      "../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg"
+    ],
+    "page_path": "creatures/aquatic-insects/tobiiro-gengoro.html"
+  },
+  {
     "id": "tsutsui-nagare-katabiro-amennbo",
     "name": "Tsutsui's Stream Water Strider",
     "category": "aquatic-insects",

@@ -1025,6 +1025,29 @@
     "page_path": "creatures/aquatic-insects/satou-kara-himedoromushi.html"
   },
   {
+    "id": "tobiiro-gengoro",
+    "name": "Escarabajo Buceador Leonado",
+    "category": "aquatic-insects",
+    "category_name": "Insectos acuáticos",
+    "months": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "months_source": "notes",
+    "activity": "nocturnal",
+    "night_observable": null,
+    "description": "Familia de los escarabajos buceadores, género Cybister.\n*Cybister sugillatus* Erichson, 1834\n\nAlcanza unos 18-25 mm. En Japón se encuentra en las islas Ryukyu (desde\nNakanoshima hacia el sur) y las islas Daito, y en el extranjero en China,\nTaiwán, el Sudeste Asiático y el sur de Asia. Se parece mucho al escarabajo\nbuceador negro, pero su cuerpo es un óvalo algo más esbelto, y su cara\nsuperior es de color verde brillante a pardo negruzco. Entre las especies\nemparentadas distribuidas en las islas Ryukyu, se considera que mantiene una\npoblación relativamente estable. Vive en estanques poco profundos ricos en\nplantas acuáticas y en arrozales abandonados.",
+    "photos": [
+      "../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg",
+      "../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg"
+    ],
+    "page_path": "creatures/aquatic-insects/tobiiro-gengoro.html"
+  },
+  {
     "id": "tsutsui-nagare-katabiro-amennbo",
     "name": "Zapatero de Corriente de Tsutsui",
     "category": "aquatic-insects",

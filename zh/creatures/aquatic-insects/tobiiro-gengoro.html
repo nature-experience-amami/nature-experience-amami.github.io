@@ -8,7 +8,7 @@
 <meta property="og:title" content="褐色龍蝨 | Nature Experience Amami">
 <meta property="og:description" content="褐色龍蝨 — Amami Oshima, Japan. Nature Experience Amami.">
 <meta property="og:url" content="https://nature-experience-amami.github.io/zh/creatures/aquatic-insects/tobiiro-gengoro.html">
-<meta property="og:image" content="https://nature-experience-amami.github.io/images/creatures/mammals/amami-kuro-usagi/amami-kuro-usagi_000002_20250301_20.jpg">
+<meta property="og:image" content="https://nature-experience-amami.github.io/images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nature Experience Amami">
 <meta property="og:locale" content="zh_TW">
@@ -330,7 +330,7 @@ footer{
 
   <section class="creature-hero">
     <div class="hero-photo">
-      <div class="placeholder">照片準備中</div>
+      <img src="../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg" alt="褐色龍蝨">
     </div>
     <div class="hero-info">
       <p class="category">AQUATIC-INSECTS / 水生昆蟲</p>
@@ -349,7 +349,7 @@ footer{
   <section class="gallery-section">
     <p class="section-label">PHOTOGRAPHS</p>
     <h2 class="gallery-title">在奄美的森林中遇見褐色龍蝨</h2>
-    <div class="gallery-empty">照片正在準備中，您可以先閱讀下方的介紹。</div>
+    <div class="gallery"><figure><img class="gallery-photo" src="../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg" alt="褐色龍蝨"></figure></div>
   </section>
 
   <div class="content">
@@ -408,7 +408,7 @@ footer{
     document.getElementById("lightbox").classList.remove("open");
   };
 
-  var photos = [];
+  var photos = ["../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000001_20261228_15.jpg", "../../../images/creatures/aquatic-insects/gengoro/tobiiro-gengoro/tobiiro-gengoro_000002_20261228_15.jpg"];
   if (typeof photos !== 'undefined' && Array.isArray(photos) && photos.length > 0) {
     var shuffled = photos.slice().sort(function(){ return Math.random() - 0.5; });
     var allImgElements = document.querySelectorAll('.hero-photo img, .gallery figure img');
