@@ -937,6 +937,25 @@
     "page_path": "creatures/aquatic-insects/okinawa-suji-gengoro.html"
   },
   {
+    "id": "oo-mizusumashi",
+    "name": "oo-mizusumashi",
+    "category": "aquatic-insects",
+    "category_name": "水生昆虫",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "",
+    "night_observable": null,
+    "description": "",
+    "photos": [
+      "images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000001_20261228_15.jpg",
+      "images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000002_20261228_16.jpg",
+      "images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000003_20261228_16.jpg"
+    ],
+    "page_path": null
+  },
+  {
     "id": "ryuukyuu-munabiro-tuyadoromushi",
     "name": "リュウキュウムナビロツヤドロムシ",
     "category": "aquatic-insects",
