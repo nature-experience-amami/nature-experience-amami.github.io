@@ -731,6 +731,24 @@
     "page_path": "creatures/aquatic-insects/eguri-tamamizumushi.html"
   },
   {
+    "id": "hime-sesuji-amennbo",
+    "name": "hime-sesuji-amennbo",
+    "category": "aquatic-insects",
+    "category_name": "水生昆虫",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "",
+    "night_observable": null,
+    "description": "",
+    "photos": [
+      "images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000001_20261228_15.jpg",
+      "images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000002_20261228_15.jpg"
+    ],
+    "page_path": null
+  },
+  {
     "id": "hutakiboshi-keshi-gengoro",
     "name": "フタキボシケシゲンゴロウ",
     "category": "aquatic-insects",
