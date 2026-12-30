@@ -732,21 +732,21 @@
   },
   {
     "id": "hime-sesuji-amennbo",
-    "name": "hime-sesuji-amennbo",
+    "name": "ヒメセスジアメンボ",
     "category": "aquatic-insects",
     "category_name": "水生昆虫",
     "months": [
       12
     ],
     "months_source": "photos",
-    "activity": "",
-    "night_observable": null,
-    "description": "",
+    "activity": "diurnal",
+    "night_observable": false,
+    "description": "アメンボ科ヒメセスジアメンボ *Neogerris parvulus* (Stål, 1859)\n\n体長4.5〜7.5mmの小さなアメンボ。黒っぽい胸の前のほうに、黄色からオレンジ色の斑紋が1つだけあるのが特徴で、よく似たセスジアメンボなどには、ここに黄色い縦線や1対の斑紋がある。池や水田、雨水のたまり、流れのゆるやかな小川などにすむ。沖縄県の資料では、近い仲間のツヤセスジアメンボと同じような暗い水辺にすみ、その中でもツヤセスジアメンボのほうがやや明るい場所で見られるとされる。奄美大島では大和村での観察記録がある。日本のほか、台湾、中国、東南アジア、インドなどに広く分布し、奄美大島だけの固有種ではない。",
     "photos": [
       "images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000001_20261228_15.jpg",
       "images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000002_20261228_15.jpg"
     ],
-    "page_path": null
+    "page_path": "creatures/aquatic-insects/hime-sesuji-amennbo.html"
   },
   {
     "id": "hutakiboshi-keshi-gengoro",
@@ -956,22 +956,21 @@
   },
   {
     "id": "oo-mizusumashi",
-    "name": "oo-mizusumashi",
+    "name": "オオミズスマシ",
     "category": "aquatic-insects",
     "category_name": "水生昆虫",
     "months": [
       12
     ],
     "months_source": "photos",
-    "activity": "",
-    "night_observable": null,
-    "description": "",
+    "activity": "diurnal",
+    "night_observable": false,
+    "description": "ミズスマシ科オオミズスマシ属オオミズスマシ *Dineutus orientalis* (Modeer, 1776)\n\n体長7〜12mm。黒っぽい体に金属光沢があり、前胸と上翅の左右のふちが黄色い。上翅の後方のふちにはトゲのような突起がある。北海道から南西諸島まで広く分布し、奄美大島だけの固有種ではない。国外では朝鮮半島、中国、台湾、ベトナムなどに分布する。池や水田などの流れのほとんどない水辺にすみ、水面をくるくると回るように素早く泳ぎ、ほかの昆虫などを食べる。愛媛県の資料では、4〜8月に交尾するとされる。奄美大島には同じ属のツマキレオオミズスマシもいるが、ふちが黄色いのは本種の目印になる。南西諸島（徳之島、沖永良部島、沖縄島）には、体長15〜20mmとさらに大きい近縁種オキナワオオミズスマシが分布する。",
     "photos": [
-      "images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000001_20261228_15.jpg",
       "images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000002_20261228_16.jpg",
       "images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000003_20261228_16.jpg"
     ],
-    "page_path": null
+    "page_path": "creatures/aquatic-insects/oo-mizusumashi.html"
   },
   {
     "id": "ryuukyuu-munabiro-tuyadoromushi",

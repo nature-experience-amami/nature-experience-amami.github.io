@@ -731,6 +731,24 @@
     "page_path": "creatures/aquatic-insects/eguri-tamamizumushi.html"
   },
   {
+    "id": "hime-sesuji-amennbo",
+    "name": "Little Water Strider",
+    "category": "aquatic-insects",
+    "category_name": "Aquatic Insects",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "diurnal",
+    "night_observable": false,
+    "description": "Water strider family (Gerridae), Little Water Strider *Neogerris parvulus* (Stål, 1859)\n\nA small water strider, 4.5-7.5mm long. Its distinguishing feature is a single yellow to orange spot toward the front of its blackish thorax; similar species such as *Limnogonus fossarum* have a yellow lengthwise line or a pair of spots there. It lives in ponds, rice paddies, pools of rainwater, and slow-flowing streams. According to a source from Okinawa Prefecture, it lives in the same kind of dark waters as its close relative *Limnogonus nitidus*, with *Limnogonus nitidus* found in the somewhat brighter spots among them. On Amami Oshima, it has been recorded in Yamato Village. Besides Japan, it is widely distributed in Taiwan, China, Southeast Asia, India, and elsewhere, and is not endemic to Amami Oshima.",
+    "photos": [
+      "../images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000001_20261228_15.jpg",
+      "../images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000002_20261228_15.jpg"
+    ],
+    "page_path": "creatures/aquatic-insects/hime-sesuji-amennbo.html"
+  },
+  {
     "id": "hutakiboshi-keshi-gengoro",
     "name": "Two-spotted Minute Diving Beetle",
     "category": "aquatic-insects",
@@ -935,6 +953,24 @@
       "../images/creatures/aquatic-insects/gengoro/okinawa-suji-gengoro/okinawa-suji-gengoro_000007_20241219_21.jpg"
     ],
     "page_path": "creatures/aquatic-insects/okinawa-suji-gengoro.html"
+  },
+  {
+    "id": "oo-mizusumashi",
+    "name": "Oriental Whirligig Beetle",
+    "category": "aquatic-insects",
+    "category_name": "Aquatic Insects",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "diurnal",
+    "night_observable": false,
+    "description": "Whirligig beetle family (Gyrinidae), genus Dineutus. *Dineutus orientalis* (Modeer, 1776)\n\nAbout 7-12mm long. The blackish body has a metallic sheen, and the left and right edges of the pronotum and elytra are yellow. The rear edges of the elytra bear spine-like projections. It is widely distributed from Hokkaido to the Nansei Islands and is not endemic to Amami Oshima. Outside Japan it is found in the Korean Peninsula, China, Taiwan, Vietnam, and elsewhere. It lives in waters with almost no current, such as ponds and rice paddies, swims rapidly in circles on the surface, and eats other insects and the like. According to a source from Ehime Prefecture, it mates from April to August. Another member of the genus, *Dineutus australis*, also lives on Amami Oshima, but the yellow edges are a good way to recognize *Dineutus orientalis*. A close relative that is larger still, at 15-20mm long, *Dineutus mellyi insularis*, is found in the Nansei Islands (Tokunoshima, Okinoerabujima, and Okinawa Island).",
+    "photos": [
+      "../images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000002_20261228_16.jpg",
+      "../images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000003_20261228_16.jpg"
+    ],
+    "page_path": "creatures/aquatic-insects/oo-mizusumashi.html"
   },
   {
     "id": "ryuukyuu-munabiro-tuyadoromushi",

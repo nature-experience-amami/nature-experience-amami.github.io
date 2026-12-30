@@ -731,6 +731,24 @@
     "page_path": "creatures/aquatic-insects/eguri-tamamizumushi.html"
   },
   {
+    "id": "hime-sesuji-amennbo",
+    "name": "小緣背黽蝽",
+    "category": "aquatic-insects",
+    "category_name": "水生昆蟲",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "diurnal",
+    "night_observable": false,
+    "description": "水黽科小緣背黽蝽 *Neogerris parvulus* (Stål, 1859)\n\n體長4.5〜7.5毫米的小型水黽。特徵是偏黑的胸部前方只有1個黃色至橙色的斑紋；外形相似的暗條澤背黽蝽(*Limnogonus fossarum*)等，在這個位置則有黃色縱線或1對斑紋。棲息於池塘、水田、雨水積成的水窪、水流緩慢的小溪等處。根據沖繩縣的資料，本種與近緣的 *Limnogonus nitidus* 棲息在同樣陰暗的水域，其中 *Limnogonus nitidus* 出現在稍微明亮一些的地方。在奄美大島，大和村有觀察紀錄。除日本外，也廣泛分布於台灣、中國、東南亞、印度等地，並非奄美大島獨有的特有種。",
+    "photos": [
+      "../images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000001_20261228_15.jpg",
+      "../images/creatures/aquatic-insects/hime-sesuji-amennbo/hime-sesuji-amennbo_000002_20261228_15.jpg"
+    ],
+    "page_path": "creatures/aquatic-insects/hime-sesuji-amennbo.html"
+  },
+  {
     "id": "hutakiboshi-keshi-gengoro",
     "name": "二點小龍蝨",
     "category": "aquatic-insects",
@@ -935,6 +953,24 @@
       "../images/creatures/aquatic-insects/gengoro/okinawa-suji-gengoro/okinawa-suji-gengoro_000007_20241219_21.jpg"
     ],
     "page_path": "creatures/aquatic-insects/okinawa-suji-gengoro.html"
+  },
+  {
+    "id": "oo-mizusumashi",
+    "name": "東方圓豉甲",
+    "category": "aquatic-insects",
+    "category_name": "水生昆蟲",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "diurnal",
+    "night_observable": false,
+    "description": "豉甲科圓豉甲屬東方圓豉甲 *Dineutus orientalis* (Modeer, 1776)\n\n體長7〜12毫米。偏黑的身體帶有金屬光澤，前胸背板與鞘翅的左右邊緣呈黃色，鞘翅後方的邊緣有刺狀突起。從北海道到南西諸島廣泛分布，並非奄美大島獨有的特有種。在日本以外，分布於朝鮮半島、中國、台灣、越南等地。棲息於池塘、水田等幾乎沒有水流的水域，在水面上快速打轉游動，捕食其他昆蟲等。根據愛媛縣的資料，在4〜8月交配。奄美大島也有同屬的南方圓豉甲(*Dineutus australis*)，但黃色的邊緣是辨認本種的特徵。南西諸島(德之島、沖永良部島、沖繩島)則分布著體型更大、體長15〜20毫米的近緣種 *Dineutus mellyi insularis*。",
+    "photos": [
+      "../images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000002_20261228_16.jpg",
+      "../images/creatures/aquatic-insects/oo-mizusumashi/oo-mizusumashi_000003_20261228_16.jpg"
+    ],
+    "page_path": "creatures/aquatic-insects/oo-mizusumashi.html"
   },
   {
     "id": "ryuukyuu-munabiro-tuyadoromushi",
