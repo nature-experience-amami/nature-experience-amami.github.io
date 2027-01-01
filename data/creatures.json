@@ -795,6 +795,23 @@
     "page_path": "creatures/aquatic-insects/iriomote-kesi-katabiro-amennbo.html"
   },
   {
+    "id": "keshi-genngoro",
+    "name": "keshi-genngoro",
+    "category": "aquatic-insects",
+    "category_name": "水生昆虫",
+    "months": [
+      12
+    ],
+    "months_source": "photos",
+    "activity": "",
+    "night_observable": null,
+    "description": "",
+    "photos": [
+      "images/creatures/aquatic-insects/gengoro/keshi-genngoro/keshi-genngoro_000001_20261228_16.jpg"
+    ],
+    "page_path": null
+  },
+  {
     "id": "kesi-katabiro-amennbo",
     "name": "ケシカタビロアメンボ",
     "category": "aquatic-insects",
